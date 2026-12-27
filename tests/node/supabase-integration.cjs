@@ -44,55 +44,73 @@ const freePort = async () => {
   let queue = Promise.resolve();
   try {
     await db.exec("create role anon; create role authenticated; create role service_role bypassrls; create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); create table public.site_data(name text primary key,payload jsonb); insert into public.site_data values('keep', '{\"keep\":true}');");
-    const ddl = fs.readFileSync(path.join(root, "supabase-setup.sql"), "utf8");
+    const ddl = fs.readFileSync(path.join(root, "database/supabase-setup.sql"), "utf8");
     await db.exec(ddl);
-    const blogMigration = fs.readFileSync(path.join(root, "supabase-public-blog.sql"), "utf8");
+    const blogMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-public-blog.sql"), "utf8");
     await db.exec(blogMigration);
     await db.exec(blogMigration);
     await db.exec("alter table public.posts drop column video_uid");
-    const videoMigration = fs.readFileSync(path.join(root, "supabase-youtube-video.sql"), "utf8");
+    const videoMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-youtube-video.sql"), "utf8");
     await db.exec(videoMigration);
     await db.exec(videoMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='posts' and column_name='video_uid'")).rows[0].n,1,"YouTube video migration adds the post column and can be rerun");
     await db.exec("alter table public.members drop column direction; alter table public.members drop column support_needs; alter table public.members drop column expertise");
-    const studentMigration = fs.readFileSync(path.join(root, "supabase-student-fields.sql"), "utf8");
+    const studentMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-student-fields.sql"), "utf8");
     await db.exec(studentMigration);
     await db.exec(studentMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='members' and column_name in ('direction','support_needs','expertise')")).rows[0].n,3,"Student fields migration adds all columns and can be rerun");
     await db.exec("alter table public.members drop column board_term; alter table public.members drop column term_order; alter table public.members drop column role_title; alter table public.settings drop column current_board_label");
-    const boardMigration = fs.readFileSync(path.join(root, "supabase-board-terms.sql"), "utf8");
+    const boardMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-board-terms.sql"), "utf8");
     await db.exec(boardMigration);
     await db.exec(boardMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='members' and column_name in ('board_term','term_order','role_title')")).rows[0].n,3,"Board migration adds member columns and can be rerun");
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='settings' and column_name='current_board_label'")).rows[0].n,1,"Board migration adds current term label");
     await db.exec("alter table public.settings drop column header_label; alter table public.settings drop column header_title; alter table public.settings drop column banner_image");
-    const brandingMigration = fs.readFileSync(path.join(root, "supabase-branding-settings.sql"), "utf8");
+    const brandingMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-branding-settings.sql"), "utf8");
     await db.exec(brandingMigration);
     await db.exec(brandingMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='settings' and column_name in ('header_label','header_title','banner_image')")).rows[0].n,3,"Branding migration adds all settings fields and can be rerun");
     await db.exec("insert into public.settings(id,banner_image) values('main','assets/images/activity-800.webp')");
     await db.exec("alter table public.settings drop column about_banner_image; alter table public.settings drop column about_hero_image");
-    const pageImagesMigration = fs.readFileSync(path.join(root, "supabase-home-about-images.sql"), "utf8");
+    const pageImagesMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-home-about-images.sql"), "utf8");
     await db.exec(pageImagesMigration);
     await db.exec(pageImagesMigration);
     assert.equal((await db.query("select about_banner_image from public.settings where id='main'")).rows[0].about_banner_image,'assets/images/activity-800.webp',"About background starts with the previous shared background");
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='settings' and column_name in ('about_banner_image','about_hero_image')")).rows[0].n,2,"Page image migration adds independent About fields and can be rerun");
     await db.exec("alter table public.settings drop column banner_slides; alter table public.settings drop column about_banner_slides");
-    const bannerSlidesMigration = fs.readFileSync(path.join(root, "supabase-banner-slides.sql"), "utf8");
+    const bannerSlidesMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-banner-slides.sql"), "utf8");
     await db.exec(bannerSlidesMigration);
     await db.exec(bannerSlidesMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='settings' and column_name in ('banner_slides','about_banner_slides')")).rows[0].n,2,"Banner slideshow migration adds both page fields and can be rerun");
     await db.exec("delete from public.settings where id='main'");
     await db.exec("alter table public.settings drop column gallery");
-    const siteGalleryMigration = fs.readFileSync(path.join(root, "supabase-site-gallery.sql"), "utf8");
+    const siteGalleryMigration = fs.readFileSync(path.join(root, "database/migrations/supabase-site-gallery.sql"), "utf8");
     await db.exec(siteGalleryMigration);
     await db.exec(siteGalleryMigration);
     assert.equal((await db.query("select count(*)::int as n from information_schema.columns where table_schema='public' and table_name='settings' and column_name='gallery'")).rows[0].n,1,"Site gallery migration adds the settings column and can be rerun");
     await db.exec("update storage.buckets set file_size_limit=5242880 where id='site-media'");
     await db.exec(ddl);
-    await db.exec(fs.readFileSync(path.join(root, "supabase-showcase-video.sql"), "utf8"));
+    await db.exec(fs.readFileSync(path.join(root, "database/migrations/supabase-showcase-video.sql"), "utf8"));
     assert.equal((await db.query("select file_size_limit::int as bytes from storage.buckets where id='site-media'")).rows[0].bytes,20*1024*1024,"Existing media bucket upgraded to 20 MB");
     assert.equal((await db.query("select count(*)::int as n from site_data")).rows[0].n, 1, "Legacy data retained");
+    const sessionsSql = fs.readFileSync(path.join(root,"database/migrations/supabase-admin-sessions.sql"),"utf8");
+    await db.exec(sessionsSql);
+    await db.exec(sessionsSql);
+    const hardening = fs.readFileSync(path.join(root,"database/migrations/supabase-session-hardening.sql"),"utf8");
+    await db.exec(hardening);
+    await db.exec(hardening);
+    const sessionCalls = [];
+    const quotaSql = fs.readFileSync(path.join(root,"database/migrations/supabase-upload-limits.sql"),"utf8");
+    await db.exec(quotaSql);
+    await db.exec(quotaSql);
+    for (const role of ["authenticated","anon"]) {
+      await db.exec("set role " + role);
+      await assert.rejects(db.query("select * from public.admin_sessions"), /permission denied/);
+      await assert.rejects(db.query("select * from public.admin_session_limits"), /permission denied/);
+      await assert.rejects(db.query("select public.consume_upload_grant($1)",["e".repeat(64)]),/permission denied/);
+      await assert.rejects(db.query("select public.admin_session('{}'::jsonb)"), /permission denied/);
+      await db.exec("reset role");
+    }
     await db.exec("set role anon");
     for (const table of tables) {
       await assert.rejects(db.query("select * from public." + identifier(table)), /permission denied/, table + " anonymous access denied");
@@ -127,6 +145,15 @@ const freePort = async () => {
             const source = bytes.toString("latin1");
             const field = name => new RegExp('name="' + name + '"\\r\\n\\r\\n([^\\r\\n]+)').exec(source)?.[1] || "";
             const publicId = field("public_id");
+            if (publicId.startsWith("clb-golf/pending/")) {
+              assert.equal(field("type"),"authenticated");
+              assert.equal(field("overwrite"),"false");
+              const keys = ["allowed_formats","overwrite","public_id","timestamp","type"];
+              const expected = require("node:crypto").createHash("sha1").update(keys.map(k=>k+"="+field(k)).join("&")+"cloudinary-test-secret").digest("hex");
+              assert.equal(field("signature"),expected);
+              cloudinaryObjects.set(publicId,{bytes:1024});
+              return send(200,{public_id:publicId});
+            }
             assert.match(publicId,/^clb-golf\/(?:activity|gallery|post|team|sponsor|banner|hero)\/[a-f0-9]{32}$/);
             assert.equal(field("api_key"),cloudinaryKey);
             assert.equal(field("format"),"webp");
@@ -135,6 +162,18 @@ const freePort = async () => {
             assert.match(field("signature"),/^[a-f0-9]{40}$/);
             cloudinaryObjects.set(publicId,{requestBytes:bytes.length,transformation:field("transformation")});
             return send(200,{secure_url:"https://res.cloudinary.com/test-cloud/image/upload/v1770000000/"+publicId+".webp",public_id:publicId,format:"webp"});
+          }
+          if (parts[3] === "rename") {
+            const params = new URLSearchParams(bytes.toString());
+            const id = params.get("from_public_id"), target = params.get("to_public_id");
+            assert.equal(params.get("type"),"authenticated");
+            assert.equal(params.get("to_type"),"upload");
+            assert.equal(params.get("overwrite"),"false");
+            const asset = cloudinaryObjects.get(id);
+            if (!asset) return send(404,{});
+            cloudinaryObjects.delete(id);
+            cloudinaryObjects.set(target,asset);
+            return send(200,{...asset,public_id:target,width:50,height:25,version:1770000000,resource_type:"image",format:"png"});
           }
           if (parts[3] === "destroy") {
             const form = new URLSearchParams(bytes.toString());
@@ -161,6 +200,21 @@ const freePort = async () => {
           return send(200, {Key:"site-media/" + name});
         }
         if (parts[0] !== "rest" || parts[1] !== "v1") return send(404, {});
+        if (parts[2] === "rpc" && parts[3] === "consume_upload_grant") {
+          const {account_key} = JSON.parse(bytes.toString());
+          assert.match(account_key,/^[a-f0-9]{64}$/);
+          const result = await db.query("select public.consume_upload_grant($1) as allowed",[account_key]);
+          return send(200,result.rows[0].allowed);
+        }
+        if (parts[2] === "rpc" && parts[3] === "admin_session") {
+          const { payload } = JSON.parse(bytes.toString());
+          sessionCalls.push(payload.action);
+          await db.exec("set role service_role");
+          try {
+            const result = await db.query("select public.admin_session($1::jsonb) as result",[JSON.stringify(payload)]);
+            return send(200,result.rows[0].result);
+          } finally { await db.exec("reset role"); }
+        }
         if (parts[2] === "rpc" && parts[3] === "consume_admin_login_attempt") {
           const input = JSON.parse(bytes.toString());
           const result = await db.query("select public.consume_admin_login_attempt($1) as allowed", [input.attempt_key]);
@@ -177,6 +231,13 @@ const freePort = async () => {
         const conditions = [];
         for (const [field, filter] of url.searchParams) {
           if (["select","order","offset","limit","on_conflict"].includes(field)) continue;
+          if (field==="or") {
+            const date = /^\(expires_on\.is\.null,expires_on\.gte\.(\d{4}-\d{2}-\d{2})\)$/.exec(filter);
+            assert(date);
+            values.push(date[1]);
+            conditions.push("(expires_on is null or expires_on >= $"+values.length+")");
+            continue;
+          }
           assert(filter.startsWith("eq."), "Expected equality filter");
           values.push(filter.slice(3));
           conditions.push(identifier(field) + " = $" + values.length);
@@ -264,8 +325,13 @@ const freePort = async () => {
     await db.exec("delete from members where id like 'page_%'");
     console.log("Data API pagination beyond 500 records passed");
     const webPort = await freePort();
-    web = spawn(node, ["--experimental-strip-types","src/server.ts"], {cwd:root,env:{...env,PORT:String(webPort),APP_SESSION_DIR:path.join(temp,"sessions")},stdio:["ignore","ignore","pipe"],windowsHide:true});
-    let runtimeErrors = "";
+    const vercel = process.env.TEST_VERCEL_ENTRY === "1";
+    const entry = vercel
+      ? ["--input-type=module", "-e", "import {createServer} from 'node:http'; import handler from './api/index.ts'; createServer(handler).listen(Number(process.env.PORT), '127.0.0.1');"]
+      : ["src/server.ts"];
+    web = spawn(node, ["--experimental-strip-types", ...entry], {cwd:root,env:{...env,VERCEL:vercel ? "1" : "0",PORT:String(webPort),APP_SESSION_DIR:path.join(temp,"sessions")},stdio:["ignore","ignore","pipe"],windowsHide:true});
+    let runtimeErrors = "", diagnostics = "";
+    web.stderr.on("data", bytes => { diagnostics += bytes.toString(); });
     web.stderr.on("data", bytes => { const line = bytes.toString(); if (/TypeError|ReferenceError|SyntaxError|uncaughtException/.test(line)) runtimeErrors += line; });
     const base = "http://127.0.0.1:" + webPort;
     for (let attempt = 0; ; attempt++) {
@@ -300,8 +366,16 @@ const freePort = async () => {
       });
       const nextCookie = response.headers.get("set-cookie");
       if (nextCookie) cookie = nextCookie.split(";")[0];
-      return {status:response.status, html:await response.text(), location:response.headers.get("location")};
+      return {status:response.status, html:await response.text(), location:response.headers.get("location"),requestId:response.headers.get("x-request-id")};
     };
+    const startHome = operations.length;
+    assert.equal((await request("/")).status,200);
+    const homeReads = operations.slice(startHome);
+    console.log("Home reads",homeReads.map(r=>r.table+":"+r.count).join(","));
+    assert.equal(homeReads.length,5);
+    assert.equal(homeReads.find(r=>r.table==="members").limit,3);
+    assert.equal(homeReads.find(r=>r.table==="sponsors").limit,1);
+    assert(homeReads.some(r=>r.table==="posts" && r.limit===3));
     const field = (html, name) => {
       const match = html.match(new RegExp('name="' + name + '"[^>]*value="([^"]*)"'));
       assert(match, "Missing form field " + name);
@@ -312,11 +386,47 @@ const freePort = async () => {
       return request("/admin/login.php", {token:field(page.html,"token"),username,password});
     };
     const loginPage = await request("/admin/login.php");
+    const preLogin = cookie;
     const badLogin = await request("/admin/login.php",{token:field(loginPage.html,"token"),username:"admin",password:"123"});
     assert.equal(badLogin.status,200);
     assert(badLogin.html.includes("Tên đăng nhập hoặc mật khẩu không đúng"));
     assert.equal((await login("admin")).status,302);
+    assert.notEqual(cookie,preLogin);
+    if (vercel) {
+      // The readiness probe also opens an anonymous login form.
+      const rows = (await db.query("select * from admin_sessions where admin_id is not null")).rows;
+      assert.equal(rows.length,1);
+      assert.equal(rows[0].token_hash,require("node:crypto").createHash("sha256").update(cookie.slice(8)).digest("hex"));
+      assert(!JSON.stringify(rows).includes(cookie.slice(8)));
+      assert.equal(fs.readdirSync(path.join(temp,"sessions")).length,0);
+      const probe = await run(node, ["--input-type=module","-e",`
+        import {Session} from './src/core/http.ts';
+        const session = await Session.open({headers:{cookie:process.env.TEST_COOKIE}});
+        if (!session.data.admin_id) process.exitCode = 1;
+      `],{cwd:root,env:{...env,VERCEL:"1",TEST_COOKIE:cookie}});
+      assert.equal(probe.stderr,"");
+      assert.equal((await fetch(base+"/admin/posts.php",{headers:{cookie:preLogin},redirect:"manual"})).status,302);
+      failBackend = true;
+      assert.equal((await request("/admin/posts.php")).status,503);
+      failBackend = false;
+    }
     assert.equal((await request("/admin/index.php")).status,200);
+    if (vercel) {
+      const count = operations.length;
+      sessionCalls.length = 0;
+      const activity = async () => (await db.query("select last_active_at::text as stamp from admin_sessions where admin_id is not null")).rows[0].stamp;
+      const initial = await activity();
+      assert.equal((await request("/Activities.php")).status,200);
+      assert.deepEqual(sessionCalls,[]);
+      assert.equal((await request("/admin/index.php")).status,200);
+      assert.deepEqual(sessionCalls,["read"]);
+      assert.equal(await activity(),initial,"No writes within five minutes");
+      assert(!operations.slice(count).some(op=>op.table==="admin_users"));
+      await db.exec("update admin_sessions set last_active_at=now()-interval '6 minutes' where admin_id is not null");
+      assert.equal((await request("/admin/index.php")).status,200);
+      assert.equal((await db.query("select last_active_at > now()-interval '1 minute' as fresh from admin_sessions where admin_id is not null")).rows[0].fresh,true);
+      console.log("One authentication RPC, no account fetch, five minute refresh passed");
+    }
     const attemptKey = "b".repeat(64);
     for (let index=0;index<11;index++) {
       assert.equal((await db.query("select consume_admin_login_attempt($1) as allowed",[attemptKey])).rows[0].allowed, index < 10);
@@ -345,6 +455,47 @@ const freePort = async () => {
     for (const [key,value] of Object.entries(form)) uploadedForm.append(key,value);
     uploadedForm.append("youtube_url","https://youtu.be/M7lc1UVf-VE?si=test");
     const photo = fs.readFileSync(path.join(root,"tests/fixtures/upload.png"));
+    const signInput = {action:"sign",token:form.token,page:"post-edit.php",field:"gallery[]",mime:"image/png",size:String(photo.length)};
+    const sign = params=>request("/admin/upload.php",{...signInput,...params});
+    assert.equal((await sign({token:"no"})).status,403);
+    assert.equal((await sign({field:"banner_upload"})).status,400);
+    assert.equal((await sign({size:10485761})).status,400);
+    const quotaKey = require("node:crypto").createHmac("sha256",secret)
+      .update("upload-grant:"+(await db.query("select id from admin_users where username='admin'")).rows[0].id).digest("hex");
+    for (let i=0;i<59;i++) assert((await db.query("select public.consume_upload_grant($1) as ok",[quotaKey])).rows[0].ok);
+    assert.equal((await sign({})).status,200);
+    assert.equal((await sign({})).status,429);
+    await db.query("update admin_session_limits set window_start=now()-interval '16 minutes' where id=$1",[quotaKey]);
+    const stage = async () => {
+      const grant = await sign({});
+      assert.equal(grant.status,200);
+      assert(!grant.html.includes("cloudinary-test-secret"));
+      const {endpoint,params,ticket} = JSON.parse(grant.html);
+      const data = new FormData();
+      for (const [k,v] of Object.entries(params)) data.append(k,v);
+      data.append("file",new Blob([photo],{type:"image/png"}),"test.png");
+      assert.equal((await fetch(endpoint,{method:"POST",body:data})).status,200);
+      return ticket;
+    };
+    const direct = withGallery({...form,title:"Direct album"},[],[],"new:1");
+    for (let i=0;i<2;i++) direct.append("direct_upload","gallery[]:"+await stage());
+    assert.equal((await request("/admin/post-edit.php",direct)).status,302);
+    const album = (await db.query("select * from posts where title='Direct album'")).rows[0];
+    assert.equal(album.gallery.length,2);
+    assert.equal(album.image,album.gallery[1]);
+    assert.match(album.image,/c_limit,w_2000\/q_80\/v1770000000\/clb-golf\/activity\/[a-f0-9]{32}\.webp$/);
+    assert.equal((await request("/admin/post-edit.php",direct)).status,200,"Replayed staging IDs cannot be published twice");
+    assert.equal((await db.query("select * from posts where title='Direct album'")).rows.length,1);
+    assert.equal((await request("/admin/post-delete.php",{id:album.id,version:album.version,token:form.token})).status,302);
+    assert(album.gallery.every(url=>!cloudinaryObjects.has(url.match(/v\d+\/(.*)\.webp$/)[1])));
+    const invalid = withGallery({...form,title:""},[]);
+    invalid.append("direct_upload","gallery[]:"+await stage());
+    assert.equal((await request("/admin/post-edit.php",invalid)).status,200);
+    assert(![...cloudinaryObjects.keys()].some(id=>id.startsWith("clb-golf/pending/")));
+    const abandoned = await stage();
+    assert.equal((await sign({action:"discard",ticket:abandoned})).status,200);
+    assert(![...cloudinaryObjects.keys()].some(id=>id.startsWith("clb-golf/pending/")));
+    console.log("Signed upload, cover selection, replay rejection and pending cleanup passed");
     for (let index=0;index<3;index++) uploadedForm.append("gallery[]",new Blob([photo],{type:"image/png"}),"image-"+index+".png");
     uploadedForm.append("gallery_cover","new:1");
     assert.equal((await request("/admin/post-edit.php",uploadedForm)).status,302);
@@ -462,9 +613,10 @@ const freePort = async () => {
     cookie = "";
     const publicBlogPage = await request("/Blog.php");
     assert(publicBlogPage.html.includes('name="author"') && publicBlogPage.html.includes('name="content"'),"Blog form available without login");
-    const visitorForm = {started:field(publicBlogPage.html,"started"),token:field(publicBlogPage.html,"token"),author:"Khách ghé thăm",category:"Lời cảm ơn",title:"Cảm ơn CLB <script>alert(1)</script>",content:"Cảm ơn các anh chị đã giúp đỡ sinh viên. <script>alert(1)</script>"};
+    const visitorForm = {started:field(publicBlogPage.html,"started"),token:field(publicBlogPage.html,"token"),author:"Khách ghé thăm",category:"Lời cảm ơn",title:"Cảm ơn CLB <script>alert(1)</script>",content:"Cảm ơn các anh chị đã giúp đỡ sinh viên. <script>alert(1)</script>",consent:"1"};
     assert.equal((await request("/Blog.php",{...visitorForm,token:"0".repeat(64)})).status,400,"Tampered form token rejected");
     assert.equal((await request("/Blog.php",{...visitorForm,content:"Quá ngắn"})).status,400,"Invalid visitor content rejected");
+    assert.equal((await request("/Blog.php",{...visitorForm,consent:""})).status,400,"Submission requires explicit publication consent");
     await new Promise(resolve => setTimeout(resolve,2100));
     assert.equal((await request("/Blog.php",visitorForm)).status,302,"Anonymous visitor can submit");
     const visitorPost=(await db.query("select * from posts where title=$1",[visitorForm.title])).rows[0];
@@ -633,6 +785,9 @@ const freePort = async () => {
     const uploadedAbout = (await request("/About.php")).html;
     assert(uploadedAbout.includes(`about-banner-photo" data-hero-slide fetchpriority="high" src="${uploadedSettings.about_banner_image}"`));
     assert.equal(uploadedSettings.banner_slides.length,1,"Home accepts additional banner photos");
+    const uploadedHome = (await request("/")).html;
+    assert(uploadedHome.includes(`home-banner-photo" data-hero-slide fetchpriority="high" src="${uploadedSettings.banner_image}"`));
+    assert(uploadedHome.includes(`src="${uploadedSettings.banner_slides[0]}"`) && uploadedHome.includes('data-hero-next'));
     assert.equal(uploadedSettings.about_banner_slides.length,1,"About accepts additional banner photos");
     assert(uploadedAbout.includes('data-hero-next'),"About offers photo navigation");
     assert(uploadedAbout.includes(`src="${uploadedSettings.about_hero_image}"`));
@@ -646,18 +801,57 @@ const freePort = async () => {
 
     assert.equal((await login("admin")).status,302);
     const beforeLogout = await request("/admin/posts.php");
+    const beforeLogoutCookie = cookie;
     assert.equal((await request("/admin/logout.php")).status,405,"GET cannot log out");
     assert.equal((await request("/admin/posts.php")).status,200,"GET logout leaves session active");
     assert.equal((await request("/admin/logout.php",{logout_token:"invalid"})).status,405,"Logout requires CSRF token");
     assert.equal((await request("/admin/logout.php",{logout_token:field(beforeLogout.html,"logout_token")})).status,302,"POST logout succeeds with CSRF token");
+    assert.equal((await fetch(base+"/admin/posts.php",{headers:{cookie:beforeLogoutCookie},redirect:"manual"})).status,302);
+    if (vercel) {
+      const hash = require("node:crypto").createHash("sha256").update(beforeLogoutCookie.slice(8)).digest("hex");
+      const stale = await db.query("select public.admin_session($1) as saved",[JSON.stringify({action:"update",hash,data:{}})]);
+      assert.equal(stale.rows[0].saved,false,"Late saves cannot restore a logged out session");
+      assert.equal((await login("admin")).status,302);
+      await db.exec("update admin_sessions set created_at=now()-interval '25 hours' where admin_id is not null");
+      assert.equal((await request("/admin/posts.php")).status,302,"Absolute expiry");
+      assert.equal((await login("admin")).status,302);
+      await db.exec("update admin_users set password_hash=password_hash where username='admin'");
+      assert.equal((await request("/admin/posts.php")).status,302,"Password update revokes session");
+      assert.equal((await login("admin")).status,302);
+      await db.exec("update admin_sessions set expires_at=now()-interval '1 minute'");
+      assert.equal((await request("/admin/posts.php")).status,302,"Expired cookie rejected");
+      cookie = "";
+      await request("/admin/login.php");
+      assert.equal((await db.query("select count(*)::int as n from admin_sessions where expires_at<=now()")).rows[0].n,0);
+      console.log("Shared session rotation, expiry, cleanup, logout and replay checks passed");
+    }
     assert.equal((await login("editor")).status,302);
+    const editorPage = await request("/admin/post-edit.php?kind=activity");
+    assert.equal((await sign({token:field(editorPage.html,"token"),page:"settings.php"})).status,403);
     assert.equal((await request("/admin/posts.php")).status,200);
     assert.equal((await request("/admin/settings.php")).status,403);
     assert.equal((await request("/admin/content.php?type=sponsor")).status,403);
     await db.exec("update admin_users set disabled=true where username='editor'");
     assert.equal((await request("/admin/posts.php")).status,302,"Disabled account rejected");
     cookie = "";
+    // Exercise login before the burst exhausts the local server's in-memory quota.
+    if (process.env.UI_PLAYWRIGHT_MODULE) {
+      const output = await run(process.execPath, ["tests/ui-smoke.cjs"], {cwd:root,env:{...env,UI_TEST_BASE_URL:base,UI_TEST_ADMIN_PASSWORD:password},maxBuffer:1024*1024});
+      process.stdout.write(output.stdout);
+    }
     const sessionCountBeforeRateTest = fs.readdirSync(path.join(temp,"sessions")).length;
+    if (vercel) {
+      await db.exec("update admin_session_limits set window_start=now()-interval '16 minutes'");
+      const batch = await Promise.all(Array.from({length:34},()=>fetch(base+"/admin/login.php")));
+      assert.equal(batch.filter(r=>r.status===200).length,30);
+      assert.equal(batch.filter(r=>r.status===429).length,4);
+      const counters = (await db.query("select * from admin_session_limits")).rows;
+      assert.equal(counters.length,2);
+      assert(counters.every(row=>row.attempts===30 && /^(global|[a-f0-9]{64})$/.test(row.id)));
+      await db.exec("update admin_session_limits set attempts=case when id='global' then 1000 else 1 end");
+      assert.equal((await fetch(base+"/admin/login.php")).status,429);
+      console.log("Shared anonymous quotas and concurrent HTTP burst passed");
+    }
     let limited = false;
     for(let i=0;i<35;i++) if ((await fetch(base+"/admin/login.php",{redirect:"manual"})).status===429) limited=true;
     assert(limited,"Anonymous session creation is rate limited");
@@ -667,14 +861,15 @@ const freePort = async () => {
     assert.equal(unavailable.status,503);
     assert(unavailable.html.includes("Chưa kết nối được dữ liệu"));
     assert(!unavailable.html.includes(secret));
+    assert(unavailable.requestId && unavailable.html.includes(unavailable.requestId));
+    await new Promise(resolve=>setImmediate(resolve));
+    assert(diagnostics.includes(unavailable.requestId));
+    for (const privateValue of [secret,password,"cloudinary-test-secret","clb_sid=","Rejected for test"]) assert(!diagnostics.includes(privateValue));
+    assert.deepEqual(await (await fetch(base+"/healthz")).json(),{ok:true});
     failBackend = false;
     await assert.rejects(run(node, ["--experimental-strip-types","-e","import('./src/models/repository.ts').then(m=>m.posts())"], {cwd:root,env:{...env,APP_ENV:"production",SUPABASE_URL:"",SUPABASE_SECRET_KEY:""}}));
     console.log("Authorization, account revocation, outage handling and production config required passed");
 
-    if (process.env.UI_PLAYWRIGHT_MODULE) {
-      const output = await run(process.execPath, ["tests/ui-smoke.cjs"], {cwd:root,env:{...env,UI_TEST_BASE_URL:base,UI_TEST_ADMIN_PASSWORD:password},maxBuffer:1024*1024});
-      process.stdout.write(output.stdout);
-    }
     assert.equal(runtimeErrors,"","Node runtime errors");
     assert(operations.some(op=>op.method==="PATCH"&&op.count===0),"A stale update was rejected by PostgreSQL");
     console.log("Integration passed using local PostgreSQL plus emulated Supabase and Cloudinary APIs; real services still need verification.");

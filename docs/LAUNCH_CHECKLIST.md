@@ -32,7 +32,7 @@ Cập nhật ngày 20/10/2026. Dùng danh sách này để theo dõi việc chu�
 
 ## Cần cấu hình Supabase
 
-- [x] Tạo project, chạy toàn bộ `supabase-setup.sql` trong SQL Editor.
+- [x] Tạo project, chạy toàn bộ `database/supabase-setup.sql` trong SQL Editor.
 - [x] Điền `SUPABASE_URL` và `SUPABASE_SECRET_KEY` vào `.env` trên máy; file được Git bỏ qua.
 - [x] Bản PHP trước đây đã chạy công cụ nhập và kiểm tra Supabase.
 - [x] Tạo tài khoản quản trị bằng `scripts/create-admin.ps1`; công cụ kiểm tra xác nhận có 1 tài khoản.
@@ -45,7 +45,7 @@ Cập nhật ngày 20/10/2026. Dùng danh sách này để theo dõi việc chu�
 
 ## Cần triển khai
 
-- [ ] Chạy lại `supabase-setup.sql` trên project thật trước khi deploy mã album/ghim/các trường sinh viên; xác nhận bản sao lưu database và Storage.
+- [ ] Chạy lại `database/supabase-setup.sql` trên project thật trước khi deploy mã album/ghim/các trường sinh viên; xác nhận bản sao lưu database và Storage.
 - [ ] Kiểm tra tải album khoảng 10 ảnh qua cả URL Render và Vercel; thử chọn ảnh đại diện, đổi thứ tự và gỡ ảnh.
 - [ ] Kiểm tra thông báo ghim, thông báo quá hạn ẩn khỏi danh sách/tìm kiếm/liên kết trực tiếp theo giờ Việt Nam.
 - [ ] Nhập hồ sơ sinh viên đã được duyệt; xác nhận trang công khai có tên, trường, ngành học, định hướng, nhu cầu hỗ trợ và lĩnh vực chuyên môn đã được phép công bố.

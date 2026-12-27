@@ -106,6 +106,10 @@
     pendingForm = null;
   });
   const imageUrls = new Map();
+  const releasePreview = input => {
+    if (imageUrls.has(input)) URL.revokeObjectURL(imageUrls.get(input));
+    imageUrls.delete(input);
+  };
   document.querySelectorAll("[data-banner-remove]").forEach((checkbox) => {
     checkbox.addEventListener("change", () => {
       const card = checkbox.closest(".settings-slide-row");
@@ -114,7 +118,7 @@
       const empty = card?.querySelector("[data-image-empty]");
       const input = card?.querySelector("[data-image-input]");
       if (url) url.value = checkbox.checked ? "" : url.dataset.original || "";
-      if (checkbox.checked && input) { input.value = ""; input.setCustomValidity(""); }
+      if (checkbox.checked && input) { releasePreview(input); input.value = ""; input.setCustomValidity(""); }
       if (preview) { preview.src = preview.dataset.original || ""; preview.hidden = checkbox.checked; }
       if (empty) empty.hidden = !checkbox.checked;
     });
@@ -135,8 +139,7 @@
         error.hidden = true;
       }
       if (!file) {
-        if (imageUrls.has(input)) URL.revokeObjectURL(imageUrls.get(input));
-        imageUrls.delete(input);
+        releasePreview(input);
         if (preview && preview.dataset.original) {
           preview.src = preview.dataset.original;
           preview.hidden = false;
@@ -159,7 +162,7 @@
         input.reportValidity();
         return;
       }
-      if (imageUrls.has(input)) URL.revokeObjectURL(imageUrls.get(input));
+      releasePreview(input);
       const imageUrl = URL.createObjectURL(file);
       imageUrls.set(input, imageUrl);
       if (remove) { remove.checked = false; const saved = card?.querySelector('input[name$="_slide[]"]'); if (saved) saved.value = saved.dataset.original || ""; }
@@ -189,8 +192,10 @@
         preview.hidden = false;
       }
     });
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", event => {
+    if (event.persisted) return;
     imageUrls.forEach((url) => URL.revokeObjectURL(url));
+    imageUrls.clear();
   });
   const editor = document.querySelector("[data-post-editor]");
   const preview = document.getElementById("post-preview-dialog");
@@ -266,7 +271,7 @@
         galleryNew.appendChild(item);
       });
     });
-    window.addEventListener("pagehide", clearGalleryPreviews);
+    window.addEventListener("pagehide", event => { if (!event.persisted) clearGalleryPreviews(); });
   });
   document
     .querySelector("[data-post-preview]")
@@ -302,17 +307,86 @@
     if (input) update();
   });
   let dirty = false;
+  const directUpload = document.currentScript?.hasAttribute("data-direct-upload");
+  class UploadError extends Error {}
+
+  async function prepareImages(data, button) {
+    const images = [...data].filter(([, file]) => file instanceof File && file.name);
+    if (!directUpload || !images.length) return data;
+    const page = location.pathname.split("/").pop();
+    const token = data.get("token");
+    const issued = [];
+    const control = async (action, field, extra) => {
+      const response = await fetch("upload.php", {
+        method: "POST", credentials: "same-origin", redirect: "error",
+        body: new URLSearchParams({ action, page, field, token, ...extra }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new UploadError(result.error || "Không cấp được quyền tải ảnh.");
+      return result;
+    };
+    for (const [name, file] of [...data]) if (file instanceof File) data.delete(name);
+    try {
+      for (const [, file] of images) {
+        if (!file.size || file.size > 10 * 1024 * 1024 || !/^image\/(jpeg|png|gif|webp)$/.test(file.type)) {
+          throw new UploadError("Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF tối đa 10 MB.");
+        }
+      }
+      for (let i = 0; i < images.length; i += 3) {
+        if (button) button.textContent = "Đang tải ảnh " + (i + 1) + "/" + images.length + "…";
+        const batch = await Promise.allSettled(images.slice(i, i + 3).map(async ([field, file]) => {
+          const grant = await control("sign", field, { size: file.size, mime: file.type });
+          issued.push([field, grant.ticket]);
+          const body = new FormData();
+          for (const [key, value] of Object.entries(grant.params)) body.append(key, value);
+          body.append("file", file);
+          const response = await fetch(grant.endpoint, {
+            method: "POST", body, credentials: "omit", redirect: "error", signal: AbortSignal.timeout(120000),
+          });
+          if (!response.ok || (await response.json()).public_id !== grant.params.public_id) {
+            throw new UploadError("Cloudinary không nhận được ảnh. Hãy kiểm tra định dạng và thử lại.");
+          }
+          return field + ":" + grant.ticket;
+        }));
+        for (const result of batch) {
+          if (result.status === "rejected") throw result.reason;
+          data.append("direct_upload", result.value);
+        }
+      }
+      if (button) button.textContent = "Đang lưu…";
+      return data;
+    } catch (error) {
+      await Promise.allSettled(issued.map(([field, ticket]) => control("discard", field, { ticket })));
+      throw error;
+    }
+  }
+
+  function showUploadError(form, error) {
+    let alert = form.previousElementSibling;
+    if (!alert?.matches(".flash.error")) {
+      alert = document.createElement("div");
+      alert.className = "flash error";
+      alert.setAttribute("role", "alert");
+      form.before(alert);
+    }
+    alert.textContent = error instanceof UploadError ? error.message :
+      "Không kết nối được máy chủ. Ảnh đã chọn vẫn còn, hãy thử lưu lại.";
+    alert.scrollIntoView({ block: "center" });
+  }
+
   document.querySelector("[data-settings-form]")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('button[type="submit"]');
+    if (button?.disabled) return;
     const originalLabel = button?.innerHTML;
     if (button) { button.disabled = true; button.textContent = "Đang lưu..."; }
     try {
       const response = await fetch(form.action || location.href, {
-        method: "POST", body: new FormData(form), credentials: "same-origin", redirect: "manual",
+        method: "POST", body: await prepareImages(new FormData(form), button), credentials: "same-origin", redirect: "manual",
       });
-      if (response.status >= 300 && response.status < 400) {
+      if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
         dirty = false;
         location.assign(response.headers.get("Location") || "settings.php");
         return;
@@ -330,15 +404,8 @@
       }
       alert.textContent = message;
       alert.scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch {
-      let alert = form.previousElementSibling;
-      if (!alert?.matches(".flash.error")) {
-        alert = document.createElement("div");
-        alert.className = "flash error";
-        alert.setAttribute("role", "alert");
-        form.before(alert);
-      }
-      alert.textContent = "Không kết nối được máy chủ. Ảnh đã chọn vẫn còn; hãy thử lưu lại.";
+    } catch (error) {
+      showUploadError(form, error);
     } finally {
       if (button) { button.disabled = false; button.innerHTML = originalLabel; }
     }
@@ -350,13 +417,31 @@
     form.addEventListener("change", () => {
       dirty = true;
     });
-    form.addEventListener("submit", () => {
-      if (form.hasAttribute("data-settings-form")) return;
-      dirty = false;
+    form.addEventListener("submit", async (event) => {
+      if (event.defaultPrevented || form.hasAttribute("data-settings-form")) return;
       const button = form.querySelector('button[type="submit"]');
+      if (button?.disabled) { event.preventDefault(); return; }
+      const label = button?.innerHTML;
+      const upload = directUpload && [...form.querySelectorAll('input[type="file"]')].some(input => input.files.length);
+      if (upload) event.preventDefault();
       if (button) {
         button.disabled = true;
         button.textContent = "Đang lưu...";
+      }
+      if (!upload) { dirty = false; return; }
+      try {
+        const data = await prepareImages(new FormData(form), button);
+        // Native navigation preserves redirects, flash messages and server validation.
+        form.addEventListener("formdata", ({formData}) => {
+          for (const key of [...formData.keys()]) formData.delete(key);
+          for (const [key, val] of data) formData.append(key, val);
+        }, { once: true });
+        dirty = false;
+        HTMLFormElement.prototype.submit.call(form);
+      } catch (error) {
+        dirty = true;
+        if (button) { button.disabled = false; button.innerHTML = label; }
+        showUploadError(form, error);
       }
     });
   });

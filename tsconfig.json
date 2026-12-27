@@ -6,6 +6,7 @@
     "lib": ["ES2024", "DOM"],
     "types": ["node"],
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "noEmit": true,
     "strict": true,
     "noUnusedLocals": true,
@@ -13,5 +14,5 @@
     "skipLibCheck": true,
     "esModuleInterop": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/node/**/*.ts"]
+  "include": ["api/**/*.ts", "src/**/*.ts", "scripts/**/*.ts", "tests/node/**/*.ts"]
 }

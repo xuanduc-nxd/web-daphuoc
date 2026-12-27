@@ -163,7 +163,10 @@ const password = process.env.UI_TEST_ADMIN_PASSWORD || "";
         200,
         "Liên kết hoạt động",
       );
-    await page.goto(activityLinks[0], { waitUntil: "networkidle" });
+    const illustrated = process.env.UI_TEST_GALLERY_URL
+      ? base + process.env.UI_TEST_GALLERY_URL
+      : await page.locator(".news-image:not(.is-placeholder)").first().evaluate(link => link.href);
+    await page.goto(illustrated, { waitUntil: "networkidle" });
     await page.locator("[data-lightbox]").first().click();
     assert(await page.locator("#image-dialog").isVisible());
     await page.keyboard.press("Escape");

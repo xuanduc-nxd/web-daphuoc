@@ -1,0 +1,62 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/(CSS/(?:fonts|icons|site|foundation)\\.css|JS/site\\.js|admin/admin\\.(?:css|js))",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": ".+"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(fonts/[^/]+\\.woff2|icons/Phosphor\\.woff2|images/[^/]+\\.(?:webp|jpg|png|svg))",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": ".+"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(CSS|JS|Image|assets|admin)/(.*)\\.(css|js|woff2|png|webp|jpg|svg)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

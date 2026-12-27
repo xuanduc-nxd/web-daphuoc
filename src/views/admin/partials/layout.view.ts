@@ -18,12 +18,12 @@ export function adminFrame(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${e(title)} · Golf Đa Phước Admin</title>
   <link rel="icon" href="../assets/images/favicon.png">
-  <link rel="stylesheet" href="../CSS/fonts.css">
-  <link rel="stylesheet" href="../CSS/icons.css">
-  <link rel="stylesheet" href="../CSS/site.css">
-  <link rel="stylesheet" href="admin.css?v=page-images-1">
-  <script src="../JS/site.js" defer></script>
-  <script src="admin.js?v=settings-error-details-2" defer></script>
+  <link rel="stylesheet" href="../CSS/fonts.css?v=clb-4-6">
+  <link rel="stylesheet" href="../CSS/icons.css?v=clb-4-6">
+  <link rel="stylesheet" href="../CSS/site.css?v=clb-4-6">
+  <link rel="stylesheet" href="admin.css?v=clb-4-6">
+  <script src="../JS/site.js?v=clb-4-6" defer></script>
+  <script src="admin.js?v=clb-4-6" defer${process.env.VERCEL==='1' || process.env.APP_DIRECT_UPLOAD==='1' ? ' data-direct-upload' : ''}></script>
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#main-content">Đến nội dung chính</a>

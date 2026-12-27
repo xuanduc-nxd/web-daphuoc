@@ -1,12 +1,12 @@
 import { type Row } from '../../../core/config.ts';
-import { e, image, breadcrumb } from '../components.ts';
+import { e, image, srcset, breadcrumb } from '../components.ts';
 
 const teamCard = (row: Row): string =>
   `<article class="team-card">
     <div class="member-avatar">
       ${
         row.image
-          ? `<img src="${e(image(row.image))}" alt="Ảnh đại diện của ${e(row.name)}" width="480" height="600" loading="lazy" decoding="async">`
+          ? `<img src="${e(image(row.image))}" srcset="${e(srcset(row.image, 'portrait'))}" sizes="(max-width:600px) 45vw, 240px" alt="Ảnh đại diện của ${e(row.name)}" width="480" height="600" loading="lazy" decoding="async">`
           : `<div class="avatar-placeholder">${e(String(row.name || '').slice(0, 1).toUpperCase())}</div>`
       }
     </div>

@@ -2,6 +2,8 @@ import { type Row } from '../../../core/config.ts';
 import { type PublicPageModel } from '../../../models/types.ts';
 import { e, icon, image, srcset, dateText, postHref } from '../components.ts';
 import { youtubeEmbedUrl, youtubeVideoId } from '../../../services/youtube.ts';
+import { bannerCarousel } from '../banner-carousel.ts';
+import { galleryView } from '../partials/gallery.view.ts';
 
 const initials = (name: unknown): string =>
   String(name || 'S').trim().split(/\s+/).filter(Boolean).filter((_, index, parts) => index === 0 || index === parts.length - 1).map(part => part[0].toUpperCase()).join('');
@@ -13,6 +15,7 @@ export function renderHomePage(site: Row, data: PublicPageModel): string {
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
     .slice(0, 3);
   const aboutImage = image(site.hero_image, 'assets/images/scholarship-group.jpg');
+  const gallery = Array.isArray(site.gallery) ? site.gallery.filter(url => typeof url === 'string' && url.trim()).slice(0,20) : [];
 
   return `<main id="main-content" class="foundation-home">
     <section class="foundation-hero" aria-labelledby="home-title">
@@ -27,14 +30,16 @@ export function renderHomePage(site: Row, data: PublicPageModel): string {
           </div>
         </div>
         <div class="foundation-hero-media">
-          <img src="assets/images/scholarship-group.jpg" srcset="${srcset('assets/images/scholarship-group.jpg')}" sizes="(max-width:700px) 100vw, (max-width:1280px) 55vw, 704px" alt="Sinh viên và đại diện CLB Golf Đa Phước tại lễ trao học bổng" width="2048" height="1536" fetchpriority="high">
+          ${site.banner_image && site.banner_image !== 'assets/images/hero-clb.jpg' || site.banner_slides?.length
+            ? bannerCarousel(site, site.banner_image, 'banner_slides', 'assets/images/scholarship-group.jpg', 'home-banner-photo')
+            : `<img src="assets/images/scholarship-group.jpg" srcset="${srcset('assets/images/scholarship-group.jpg')}" sizes="(max-width:700px) 100vw, (max-width:1280px) 55vw, 704px" alt="Sinh viên và đại diện CLB Golf Đa Phước tại lễ trao học bổng" width="2048" height="1536" fetchpriority="high">`}
         </div>
       </div>
       <div class="container">
         <div class="foundation-stats" aria-label="Thông tin hoạt động">
-          <div>${icon('graduation-cap')}<strong>${students.length}</strong><span>Sinh viên được giới thiệu</span></div>
-          <div>${icon('hand-heart')}<strong>${sponsors.length}</strong><span>Đối tác đồng hành</span></div>
-          <div>${icon('newspaper')}<strong>${activities.length}</strong><span>Hoạt động đã đăng</span></div>
+          <div>${icon('graduation-cap')}<strong>${data.studentTotal ?? students.length}</strong><span>Sinh viên được giới thiệu</span></div>
+          <div>${icon('hand-heart')}<strong>${data.sponsorTotal ?? sponsors.length}</strong><span>Đối tác đồng hành</span></div>
+          <div>${icon('newspaper')}<strong>${data.activityTotal ?? activities.length}</strong><span>Hoạt động đã đăng</span></div>
           <div>${icon('users-three')}<strong>Đà Nẵng</strong><span>Cộng đồng sinh viên</span></div>
           <div>${icon('graduation-cap')}<strong>Nhiều</strong><span>Cơ hội phát triển</span></div>
         </div>
@@ -84,6 +89,7 @@ export function renderHomePage(site: Row, data: PublicPageModel): string {
       </section>
     </div>
 
+    ${gallery.length ? `<div class="container">${galleryView(gallery)}</div>` : ''}
     <section class="foundation-section foundation-thanks">
       <div class="container"><div class="foundation-thanks-panel"><span class="foundation-thanks-icon" aria-hidden="true">${icon('hand-heart')}</span><div><h2>Lời cảm ơn</h2><p>CLB Golf Đa Phước xin gửi lời cảm ơn chân thành đến các cá nhân, tổ chức và đối tác đã luôn tin tưởng, đồng hành và hỗ trợ Quỹ học bổng. Sự đóng góp của Quý vị là nguồn động lực to lớn, giúp chúng tôi tiếp tục chắp cánh cho những ước mơ và tạo nên nhiều giá trị tốt đẹp cho thế hệ trẻ Việt Nam.</p></div></div></div>
     </section>

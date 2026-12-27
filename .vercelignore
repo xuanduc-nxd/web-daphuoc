@@ -1,0 +1,12 @@
+my-task/
+*.dpapi
+.env
+.env.*
+.runtime/
+uploads/
+data/
+video-intro/
+vercel-proxy/
+docs/
+tests/
+*.mp4

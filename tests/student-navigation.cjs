@@ -77,7 +77,7 @@ const { chromium } = require('playwright-core');
       await page.setViewportSize({ width, height: 900 });
       assert.equal((await page.goto(base + '/Students.php')).status(), 200);
       await checkLayout();
-      assert.equal(await page.locator('.student-directory-card').count(), 12);
+      assert.equal(await page.locator('.student-directory-card').count(), 9);
       // Reach the actual link using Tab and activate it using Enter.
       const link = page.locator('.student-link').first();
       for (let tab = 0; tab < 80; tab++) {
@@ -94,13 +94,13 @@ const { chromium } = require('playwright-core');
       assert.equal(await page.locator('.student-profile-section').count(), 3);
       await navigate(() => page.locator('.student-back').click(), '/Students.php');
       await navigate(() => page.locator('.student-pagination a').nth(1).click(), '/Students.php?page=2');
-      assert.equal(await page.locator('.student-name').first().innerText(), rows[12].name);
-      await navigate(() => page.locator('.student-link').first().click(), '/Students.php?id=navigation-13');
-      assert.equal(await page.locator('h1').innerText(), rows[12].name);
+      assert.equal(await page.locator('.student-name').first().innerText(), rows[9].name);
+      await navigate(() => page.locator('.student-link').first().click(), '/Students.php?id=navigation-10');
+      assert.equal(await page.locator('h1').innerText(), rows[9].name);
       await navigate(() => page.locator('.student-back').click(), '/Students.php');
       await navigate(() => page.locator('.student-pagination a').nth(2).click(), '/Students.php?page=3');
-      assert.equal(await page.locator('.student-directory-card').count(), 1);
-      assert.equal(await page.locator('.student-name').innerText(), rows[24].name);
+      assert.equal(await page.locator('.student-directory-card').count(), 7);
+      assert.equal(await page.locator('.student-name').last().innerText(), rows[24].name);
       await page.goto(base + '/Students.php?id=missing-student');
       assert(await page.locator('.empty-state').isVisible());
       await navigate(() => page.locator('main a.button.primary').click(), '/Students.php');

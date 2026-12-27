@@ -40,7 +40,7 @@ export function image(value: unknown, fallback = 'Image/act-1.jpg'): string {
   return fallback;
 }
 
-export function srcset(value: unknown): string {
+export function srcset(value: unknown, usage: 'content'|'banner'|'portrait'|'thumbnail' = 'content'): string {
   const url = image(value);
   if (url === 'assets/images/scholarship-group.jpg') {
     return 'assets/images/scholarship-group-800.webp 800w, assets/images/scholarship-group-1440.webp 1440w, assets/images/scholarship-group.jpg 2048w';
@@ -48,9 +48,11 @@ export function srcset(value: unknown): string {
   if (url === 'Image/act-1.jpg') {
     return 'assets/images/activity-480.webp 480w, assets/images/activity-800.webp 800w, assets/images/activity-1200.webp 1200w';
   }
-  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//.test(url)) return '';
-  return [480, 800, 1200, 2000]
-    .map(width => `${url.replace('/image/upload/', `/image/upload/c_limit,w_${width}/q_auto/f_auto/`)} ${width}w`)
+  const original = url.replace(/\/image\/upload\/c_limit,w_\d+\/q_\d+\/v/, '/image/upload/v');
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//.test(original)) return '';
+  const widths = { content:[480,800,1200,2000], banner:[800,1200,1920], portrait:[320,480], thumbnail:[320,480,800] };
+  return widths[usage]
+    .map(width => `${original.replace('/image/upload/', `/image/upload/c_limit,w_${width}/q_auto/f_auto/`)} ${width}w`)
     .join(', ');
 }
 
@@ -104,25 +106,29 @@ export const empty = (title: string, description: string, symbol = 'newspaper'):
     <p>${e(description)}</p>
   </div>`;
 
-export const errorPage = (): string =>
-  `<!doctype html>
+export function errorPage(status=503, requestId=''):string {
+  const title = status===503 ? 'Chưa kết nối được dữ liệu' : status===429 ? 'Quá nhiều yêu cầu' :
+    status===400 ? 'Yêu cầu không hợp lệ' : 'Không thể xử lý yêu cầu';
+  return `<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chưa kết nối được dữ liệu · CLB Golf Đa Phước</title>
+  <title>${title} · CLB Golf Đa Phước</title>
   <link rel="stylesheet" href="/CSS/site.css">
 </head>
 <body>
   <main class="container not-found">
     <div class="empty-state">
-      <h1>Chưa kết nối được dữ liệu</h1>
-      <p>Website đang tạm thời gián đoạn. Vui lòng thử lại sau ít phút.</p>
-      <a class="button primary" href="/">Thử tải lại</a>
+      <h1>${title}</h1>
+      <p>${status===400 ? 'Vui lòng kiểm tra lại thông tin đã nhập.' : 'Vui lòng thử lại sau ít phút.'}</p>
+      ${requestId ? `<p>Mã tra cứu: ${e(requestId)}</p>` : ''}
+      <a class="button primary" href="/">Về trang chủ</a>
     </div>
   </main>
 </body>
 </html>`;
+}
 
 export function card(post: Row, href: string, category = 'Hoạt động', className = ''): string {
   const title = String(post.title || 'Bài viết');
@@ -136,7 +142,7 @@ export function card(post: Row, href: string, category = 'Hoạt động', class
   return `<article class="news-card ${e(className)}" data-filter-item data-search="${e(`${title} ${excerpt} ${post.author || ''}`)}" data-category="${e(category)}" data-date="${stamp(post.date)}" data-year="${e(String(post.date || '').slice(0, 4))}" data-pinned="${post.pinned ? '1' : '0'}">
     <a class="news-image${post.image ? '' : ' is-placeholder'}" href="${e(href)}" aria-label="Xem bài: ${e(title)}">
       ${post.image
-        ? `<img src="${e(image(post.image))}" srcset="${e(srcset(post.image))}" sizes="${sizes}" data-fallback="assets/images/activity-800.webp" alt="${e(title)}" width="800" height="500" loading="lazy" decoding="async">`
+        ? `<img src="${e(image(post.image))}" srcset="${e(srcset(post.image, className.includes('news-compact') ? 'thumbnail' : 'content'))}" sizes="${sizes}" data-fallback="${className.includes('blog-story-card') ? 'assets/images/blog-story-placeholder.svg' : 'assets/images/activity-800.webp'}" alt="${e(title)}" width="800" height="500" loading="lazy" decoding="async">`
         : `<span class="news-image-placeholder" aria-hidden="true">${icon('notebook')}<span>${e(category)}</span></span>`}
     </a>
     <div class="news-body">
@@ -147,6 +153,7 @@ export function card(post: Row, href: string, category = 'Hoạt động', class
       </div>
       <h2><a href="${e(href)}">${e(title)}</a></h2>
       <p>${e(excerpt)}</p>
+      ${className.includes('blog-story-card') ? `<p class="blog-story-author"><span aria-hidden="true">${e(String(post.author || '?').trim().split(/\s+/).slice(-2).map(part => [...part][0] || '').join('').toLocaleUpperCase('vi-VN'))}</span><strong>${e(post.author || 'Người gửi')}</strong></p>` : ''}
       <a class="text-link" href="${e(href)}">Xem chi tiết ${icon('arrow-right')}</a>
     </div>
   </article>`;

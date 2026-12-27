@@ -20,6 +20,7 @@ body.public-site .site-header .nav-cta-outline { border-color: #8dbba8; color: #
 .foundation-actions .button.secondary { color: #123d34; border: 1px solid #a8cdbb; background: rgba(255,255,255,.73); }
 .foundation-hero-media { position: relative; height: 430px; align-self: stretch; overflow: hidden; border-radius: 0 0 34px 34px; }
 .foundation-hero-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#e8f4ec 0%,rgba(232,244,236,.35) 19%,transparent 38%),linear-gradient(0deg,#e8f4ec 0%,transparent 19%); pointer-events: none; }
+.foundation-hero-media .banner-slide[hidden] { display: none; }
 .foundation-hero-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 59%; }
 .foundation-stats { position: relative; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; margin-top: -16px; padding: 18px 10px; border: 1px solid rgba(255,255,255,.94); border-radius: 24px; background: rgba(255,255,255,.84); box-shadow: 0 13px 30px rgba(21,81,59,.09); backdrop-filter: blur(12px); }
 .foundation-stats > div { display: grid; grid-template-columns: 38px 1fr; gap: 0 10px; align-items: center; padding: 2px 16px; border-right: 1px solid #dfeae2; min-width: 0; }
@@ -191,7 +192,7 @@ body.public-site .student-profile-page .container { width: min(1200px,calc(100% 
 .student-profile-page .student-profile-top .breadcrumbs a:hover { color: #086653; }
 .student-profile-page .student-back { margin: 2px 0 14px; padding: 5px 8px; color: #086653; }
 .student-profile-page .student-profile-card { overflow: hidden; border: 1px solid #b8d8c5; border-radius: 24px; background: #fff; box-shadow: 0 12px 30px rgba(20,80,57,.07); }
-.student-profile-page .student-profile-hero { display: grid; grid-template-columns: 132px minmax(0,1fr); gap: 30px; align-items: center; min-height: 245px; padding: 34px 54px; background: #f0f7f2 url('../assets/images/student-support-hero-bg.png') center 58% / 100% auto no-repeat; border-bottom: 1px solid #dfeae2; }
+.student-profile-page .student-profile-hero { display: grid; grid-template-columns: 132px minmax(0,1fr); gap: 30px; align-items: center; min-height: 245px; padding: 34px 54px; background: #f0f7f2 url('../assets/images/student-support-hero-bg.webp?v=1') center 58% / 100% auto no-repeat; border-bottom: 1px solid #dfeae2; }
 .student-profile-page .student-profile-avatar { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; background: #dcefe3; color: #086653; font-size: 38px; font-weight: 700; }
 .student-profile-page .student-profile-identity { min-width: 0; padding-left: 32px; border-left: 1px solid #88b7a2; }
 .student-profile-page .student-profile-eyebrow { margin: 0 0 8px; color: #086653; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
@@ -242,7 +243,7 @@ body.public-site .student-profile-page .container { width: min(1200px,calc(100% 
  .student-profile-page .student-profile-top .breadcrumbs { margin-bottom: 4px; font-size: 12px; }
  .student-profile-page .student-back { margin-bottom: 10px; }
  .student-profile-page .student-profile-card { border-radius: 19px; }
- .student-profile-page .student-profile-hero { grid-template-columns: 82px minmax(0,1fr); gap: 16px; min-height: 190px; padding: 24px 18px; background-image: linear-gradient(90deg,rgba(248,251,248,.98) 0%,rgba(248,251,248,.9) 64%,rgba(248,251,248,.48) 100%),url('../assets/images/student-support-hero-bg.png'); background-size: cover,auto 190px; background-position: center,right bottom; }
+ .student-profile-page .student-profile-hero { grid-template-columns: 82px minmax(0,1fr); gap: 16px; min-height: 190px; padding: 24px 18px; background-image: linear-gradient(90deg,rgba(248,251,248,.98) 0%,rgba(248,251,248,.9) 64%,rgba(248,251,248,.48) 100%),url('../assets/images/student-support-hero-bg.webp?v=1'); background-size: cover,auto 190px; background-position: center,right bottom; }
  .student-profile-page .student-profile-avatar { width: 76px; height: 76px; font-size: 25px; }
  .student-profile-page .student-profile-identity { padding-left: 14px; }
  .student-profile-page .student-profile-eyebrow { font-size: 11px; }
@@ -267,7 +268,7 @@ body.public-site .student-profile-page .container { width: min(1200px,calc(100% 
 .student-directory-page { overflow: hidden; padding-bottom: 12px; color: #123d34; }
 body.public-site > main#main-content.student-directory-page { padding-top: 0; }
 .student-directory-page .container { max-width: 1280px; }
-.student-directory-page .student-hero { position: relative; overflow: hidden; background: #f8fbf8 url('../assets/images/student-support-hero-bg.png') center center / cover no-repeat; }
+.student-directory-page .student-hero { position: relative; overflow: hidden; background: #f8fbf8 url('../assets/images/student-support-hero-bg.webp?v=1') center center / cover no-repeat; }
 .student-directory-page .student-hero-layout { display: flex; align-items: center; min-height: clamp(560px,35.2vw,744px); padding: 112px 48px 52px; }
 .student-directory-page .student-hero-copy { width: 55%; max-width: 720px; }
 .student-directory-page .student-hero .breadcrumbs { margin: 0 0 50px; padding-top: 0; color: #52685d; font-size: 13.5px; }
@@ -328,6 +329,7 @@ body.public-site > main#main-content.student-directory-page { padding-top: 0; }
 .student-directory-page .student-pagination { margin: 24px 0 30px; }
 .student-directory-page .student-pagination a, .student-directory-page .student-pagination span { min-width: 38px; min-height: 38px; border-color: #e3ebe4; }
 .student-directory-page .student-pagination a[aria-current="page"] { background: #086653; border-color: #086653; color: #fff; }
+.student-pagination .pagination-arrow { font-family: Arial, sans-serif; font-size: 24px; line-height: 1; }
 .student-directory-page .student-join-banner { position: relative; display: flex; align-items: center; min-height: 220px; overflow: hidden; margin-top: 4px; margin-bottom: 32px; padding: 30px clamp(26px,5vw,60px); border-radius: 23px; background: linear-gradient(90deg,rgba(5,74,57,.96) 0%,rgba(5,74,57,.91) 40%,rgba(5,74,57,.15) 100%),url('../Image/golf-hoc-bong.webp') center 55% / cover no-repeat,#075744; color: #fff; }
 .student-directory-page .student-join-copy { position: relative; z-index: 1; max-width: 620px; }
 .student-directory-page .student-join-copy .student-section-eyebrow { color: #c9e5d3; }
@@ -335,7 +337,7 @@ body.public-site > main#main-content.student-directory-page { padding-top: 0; }
 .student-directory-page .student-join-copy > p:not(.student-section-eyebrow) { max-width: 62ch; margin: 0 0 15px; color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6; }
 .student-directory-page .student-join-copy .button.secondary { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #fff; color: #075744; }
 @media (max-width: 1000px) {
- .student-directory-page .student-hero { background-image: linear-gradient(90deg,rgba(248,251,248,.97) 0%,rgba(248,251,248,.9) 53%,rgba(248,251,248,.08) 100%),url('../assets/images/student-support-hero-bg.png'); background-position: center,right center; }
+ .student-directory-page .student-hero { background-image: linear-gradient(90deg,rgba(248,251,248,.97) 0%,rgba(248,251,248,.9) 53%,rgba(248,251,248,.08) 100%),url('../assets/images/student-support-hero-bg.webp?v=1'); background-position: center,right center; }
  .student-directory-page .student-hero-layout { min-height: 540px; padding: 96px 30px 42px; }
  .student-directory-page .student-hero .breadcrumbs { margin-bottom: 44px; }
  .student-directory-page .student-hero-copy { width: 58%; max-width: 620px; }
@@ -347,7 +349,7 @@ body.public-site > main#main-content.student-directory-page { padding-top: 0; }
  .student-directory-page .student-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 700px) {
- .student-directory-page .student-hero { background-image: url('../assets/images/student-support-hero-bg.png'); background-size: auto 270px; background-position: right bottom; }
+ .student-directory-page .student-hero { background-image: url('../assets/images/student-support-hero-bg.webp?v=1'); background-size: auto 270px; background-position: right bottom; }
  .student-directory-page .student-hero-layout { min-height: 0; padding: 94px 0 300px; }
  .student-directory-page .student-hero-copy { width: 100%; padding-top: 0; }
  .student-directory-page .breadcrumbs { margin-bottom: 36px; }
@@ -374,7 +376,7 @@ body.public-site > main#main-content.student-directory-page { padding-top: 0; }
  .student-directory-page .student-join-copy h2 br { display: none; }
 }
 @media (max-width: 767px) {
- .student-directory-page .student-hero { background-image: linear-gradient(90deg,rgba(248,251,248,.98) 0%,rgba(248,251,248,.95) 72%,rgba(248,251,248,.48) 91%,rgba(248,251,248,.2) 100%),url('../assets/images/student-support-hero-bg.png'); background-size: cover,cover; background-position: center,69% center; }
+ .student-directory-page .student-hero { background-image: linear-gradient(90deg,rgba(248,251,248,.98) 0%,rgba(248,251,248,.95) 72%,rgba(248,251,248,.48) 91%,rgba(248,251,248,.2) 100%),url('../assets/images/student-support-hero-bg.webp?v=1'); background-size: cover,cover; background-position: center,69% center; }
  .student-directory-page .student-hero-layout { min-height: 0; padding: 94px 0 60px; }
  .student-directory-page .student-hero-copy { width: 100%; max-width: none; }
  .student-directory-page .student-hero .breadcrumbs { margin-bottom: 36px; }
@@ -465,9 +467,6 @@ body.public-site .site-footer .footer-main { padding-block: 42px; }
 @media (max-width: 950px) {
  body.public-site .footer-main { grid-template-columns: repeat(2,minmax(0,1fr)); }
  body.public-site .footer-brand { grid-column: 1/-1; }
-}
-@media (max-width: 600px) {
- body.public-site .footer-main { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 body.public-site .site-header .brand small,
 body.public-site .site-header .brand strong { color: #123d34; }

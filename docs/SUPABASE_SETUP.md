@@ -8,19 +8,19 @@ Mật khẩu database, secret key và mật khẩu đăng nhập admin website l
 
 ## 2. Tạo bảng và Storage
 
-Mở SQL Editor → New query. Sao chép **toàn bộ** [supabase-setup.sql](supabase-setup.sql), từ `begin;` đến `commit;`, rồi Run. Nếu đang bôi chọn một đoạn SQL trong editor, bỏ vùng chọn trước khi Run; chạy riêng dòng bắt đầu bằng `id text ...` sẽ báo lỗi cú pháp vì thiếu câu lệnh `create table (...)`.
+Mở SQL Editor → New query. Sao chép **toàn bộ** [supabase-setup.sql](../database/supabase-setup.sql), từ `begin;` đến `commit;`, rồi Run. Nếu đang bôi chọn một đoạn SQL trong editor, bỏ vùng chọn trước khi Run; chạy riêng dòng bắt đầu bằng `id text ...` sẽ báo lỗi cú pháp vì thiếu câu lệnh `create table (...)`.
 
 Nếu project đã chạy website trước đây, chạy lại toàn bộ SQL này trước khi triển khai mã mới. Các lệnh `add column if not exists` bổ sung album ảnh, ghim/hết hạn thông báo, định hướng, nhu cầu hỗ trợ và lĩnh vực chuyên môn của sinh viên vào bảng hiện có mà không xóa bài hoặc hồ sơ.
 
-Để quản lý riêng ảnh nền và ảnh trung tâm của trang chủ và trang Giới thiệu trên project đã có, chạy [supabase-home-about-images.sql](supabase-home-about-images.sql) trong SQL Editor. Lệnh giữ nguyên ảnh nền trang chủ và sao chép ảnh đó sang ảnh nền Giới thiệu khi nâng cấp lần đầu.
+Để quản lý riêng ảnh nền và ảnh trung tâm của trang chủ và trang Giới thiệu trên project đã có, chạy [supabase-home-about-images.sql](../database/migrations/supabase-home-about-images.sql) trong SQL Editor. Lệnh giữ nguyên ảnh nền trang chủ và sao chép ảnh đó sang ảnh nền Giới thiệu khi nâng cấp lần đầu.
 
-Để bật biểu mẫu gửi cảm nghĩ/lời cảm ơn trên Blog cho project đã có, chỉ cần chạy [supabase-public-blog.sql](supabase-public-blog.sql) trong SQL Editor. File tạo bảng giới hạn số lần gửi và hàm riêng cho máy chủ; bài khách gửi được lưu trong `posts` với trạng thái `draft`. Sau đó vào `/admin/posts.php?kind=blog` để xem và chọn “Hiện” hoặc mở bài để sửa trước khi xuất bản. Nếu chạy lại toàn bộ `supabase-setup.sql`, phần SQL này đã được bao gồm.
+Để bật biểu mẫu gửi cảm nghĩ/lời cảm ơn trên Blog cho project đã có, chỉ cần chạy [supabase-public-blog.sql](../database/migrations/supabase-public-blog.sql) trong SQL Editor. File tạo bảng giới hạn số lần gửi và hàm riêng cho máy chủ; bài khách gửi được lưu trong `posts` với trạng thái `draft`. Sau đó vào `/admin/posts.php?kind=blog` để xem và chọn “Hiện” hoặc mở bài để sửa trước khi xuất bản. Nếu chạy lại toàn bộ `database/supabase-setup.sql`, phần SQL này đã được bao gồm.
 
-Nếu trang tạo bài báo bảng `posts` thiếu cột `gallery`, `pinned` hoặc `expires_on`, có thể chạy riêng [supabase-posts-columns.sql](supabase-posts-columns.sql) trong SQL Editor. File này cũng thêm cột `video_uid`. Nếu chỉ cần gắn video YouTube trên project đã có, chạy [supabase-youtube-video.sql](supabase-youtube-video.sql). Sau đó dùng `npm run check-supabase` để xác nhận các cột.
+Nếu trang tạo bài báo bảng `posts` thiếu cột `gallery`, `pinned` hoặc `expires_on`, có thể chạy riêng [supabase-posts-columns.sql](../database/migrations/supabase-posts-columns.sql) trong SQL Editor. File này cũng thêm cột `video_uid`. Nếu chỉ cần gắn video YouTube trên project đã có, chạy [supabase-youtube-video.sql](../database/migrations/supabase-youtube-video.sql). Sau đó dùng `npm run check-supabase` để xác nhận các cột.
 
-Để cập nhật riêng hồ sơ sinh viên trên project hiện có, chạy [supabase-student-fields.sql](supabase-student-fields.sql) trong SQL Editor. Lệnh bổ sung các cột `direction`, `support_needs` và `expertise` còn thiếu, giữ nguyên hồ sơ hiện có. Sau đó chạy `npm run check-supabase` để xác nhận.
+Để cập nhật riêng hồ sơ sinh viên trên project hiện có, chạy [supabase-student-fields.sql](../database/migrations/supabase-student-fields.sql) trong SQL Editor. Lệnh bổ sung các cột `direction`, `support_needs` và `expertise` còn thiếu, giữ nguyên hồ sơ hiện có. Sau đó chạy `npm run check-supabase` để xác nhận.
 
-Để dùng album nhiều ảnh trong Admin → Thông tin website, chạy [supabase-site-gallery.sql](supabase-site-gallery.sql) một lần trong SQL Editor. File thêm `settings.gallery`, giới hạn tối đa 20 URL ảnh và có thể chạy lại an toàn.
+Để dùng album nhiều ảnh trong Admin → Thông tin website, chạy [supabase-site-gallery.sql](../database/migrations/supabase-site-gallery.sql) một lần trong SQL Editor. File thêm `settings.gallery`, giới hạn tối đa 20 URL ảnh và có thể chạy lại an toàn.
 
 SQL tạo:
 

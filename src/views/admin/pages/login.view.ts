@@ -9,11 +9,11 @@ export function loginView(configured: boolean, error: string, token: string): st
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập quản trị · Golf Đa Phước</title>
   <link rel="icon" href="../assets/images/favicon.png">
-  <link rel="stylesheet" href="../CSS/fonts.css">
-  <link rel="stylesheet" href="../CSS/icons.css">
-  <link rel="stylesheet" href="../CSS/site.css">
-  <link rel="stylesheet" href="admin.css">
-  <script src="admin.js" defer></script>
+  <link rel="stylesheet" href="../CSS/fonts.css?v=clb-4-6">
+  <link rel="stylesheet" href="../CSS/icons.css?v=clb-4-6">
+  <link rel="stylesheet" href="../CSS/site.css?v=clb-4-6">
+  <link rel="stylesheet" href="admin.css?v=clb-4-6">
+  <script src="admin.js?v=clb-4-6" defer></script>
 </head>
 <body class="login-body">
   <div class="login-shell">

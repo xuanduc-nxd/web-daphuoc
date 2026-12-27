@@ -1,3 +1,4 @@
+import { sharedSessions } from '../models/admin-session.ts';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import bcrypt from 'bcryptjs';
@@ -15,12 +16,14 @@ export async function adminAccount(id: string): Promise<Row | null> {
 export async function requireAdmin(session: Session, owner = false): Promise<boolean> {
   const data = session.data;
   if (!data.admin_id) return false;
+  // The shared read RPC already checked account status and version for this request.
+  if (sharedSessions) return !session.isNew && (data.admin_role === 'admin' || (!owner && data.admin_role === 'editor'));
   if (Date.now() - Number(data.admin_last_active || 0) > 3600_000) {
-    delete data.admin_id; delete data.admin_version; delete data.admin_role; delete data.admin_username; delete data.admin_last_active;
+    await session.destroy();
     return false;
   }
   const account = await adminAccount(data.admin_id);
-  if (!account || !['admin','editor'].includes(account.role) || Number(account.version) !== Number(data.admin_version)) { session.destroy(); return false; }
+  if (!account || !['admin','editor'].includes(account.role) || Number(account.version) !== Number(data.admin_version)) { await session.destroy(); return false; }
   data.admin_role=account.role;
   data.admin_username=account.display_name || account.username;
   data.admin_last_active=Date.now();
@@ -55,12 +58,31 @@ async function validateUpload(upload: NonNullable<ReturnType<typeof file>>): Pro
   return {bytes,mime,extension:allowed[mime]};
 }
 export async function uploadedImage(form: Form, prefix: string, field = 'image'): Promise<string | null> {
+  if (form.direct?.count(field)) return form.direct.take(field,prefix,0);
   const upload=file(form,field);
   if (!upload) return null;
   const valid=await validateUpload(upload);
   return uploadImage(prefix,valid.mime,valid.bytes);
 }
 export async function uploadedImages(form: Form, field: string, prefix: string, remaining: number): Promise<string[]> {
+  const direct = form.direct;
+  if (direct?.count(field)) {
+    const count = direct.count(field);
+    if (count > remaining) throw new InputError('Album có tối đa 20 ảnh.');
+    const urls:string[] = [];
+    try {
+      for (let start=0; start<count; start+=4) {
+        const results = await Promise.allSettled(Array.from({length:Math.min(4,count-start)},(_,i)=>direct.take(field,prefix,start+i)));
+        for (const result of results) if (result.status==='fulfilled') urls.push(result.value);
+        const failure = results.find(r=>r.status==='rejected');
+        if (failure) throw failure.reason;
+      }
+      return urls;
+    } catch (error) {
+      await deleteManagedImages(urls);
+      throw error;
+    }
+  }
   const list=files(form,field);
   if (list.length > remaining) throw new InputError('Album có tối đa 20 ảnh.');
   const validated=await Promise.all(list.map(validateUpload));

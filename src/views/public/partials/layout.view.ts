@@ -40,12 +40,12 @@ export function publicFrame(
   <title>${e(title)}</title>
   <link rel="icon" href="assets/images/favicon.png" type="image/png">
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-  <link rel="preload" href="assets/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="CSS/fonts.css">
-  <link rel="stylesheet" href="CSS/icons.css">
-  <link rel="stylesheet" href="CSS/site.css?v=about-overview-11">
-  <script src="JS/site.js?v=scroll-reveal-4" defer></script>
-  <link rel="stylesheet" href="CSS/foundation.css?v=student-support-10">
+  <link rel="preload" href="assets/fonts/be-vietnam-pro-latin-400-normal.woff2?v=clb-4-6" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="CSS/fonts.css?v=clb-4-6">
+  <link rel="stylesheet" href="CSS/icons.css?v=clb-4-6">
+  <link rel="stylesheet" href="CSS/site.css?v=clb-4-6">
+  <script src="JS/site.js?v=clb-4-6" defer></script>
+  <link rel="stylesheet" href="CSS/foundation.css?v=clb-5">
 </head>
 <body class="public-site">
   <a class="skip-link" href="#main-content">Đến nội dung chính</a>

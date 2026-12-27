@@ -1,4 +1,4 @@
-import { type Row } from '../../core/config.ts';
+import { ConflictError, InputError, StorageError, type Row } from '../../core/config.ts';
 import { type Form, type Session, value } from '../../core/http.ts';
 import { type RouteResult } from '../../models/types.ts';
 import { adminFrame, noAccessView } from '../../views/admin/components.ts';
@@ -17,7 +17,8 @@ export const flashRedirect = (
 };
 
 export const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : 'Không hoàn tất được thao tác.';
+  error instanceof InputError || error instanceof ConflictError || error instanceof StorageError
+    ? error.message : 'Không hoàn tất được thao tác.';
 
 export function fields(row: Row, allowed: string[]): Row {
   return Object.fromEntries(allowed.filter(key => row[key] !== undefined).map(key => [key, row[key]]));

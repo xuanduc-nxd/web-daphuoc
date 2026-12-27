@@ -1,3 +1,4 @@
+import { logFailure } from '../core/diagnostics.ts';
 import { InputError, StorageError, ConflictError, type Row, type Table } from '../core/config.ts';
 
 export function supabaseConfigured(): boolean {
@@ -36,35 +37,35 @@ export async function supabaseJson(method: string, path: string, data?: Row | Ro
       if (typeof error.code === 'string') code = error.code;
       if (typeof error.message === 'string') message = error.message;
     } catch {}
-    console.error(`Supabase request failed: HTTP ${response.status}${/^[A-Z0-9]{1,20}$/.test(code) ? `, code ${code}` : ''}`);
+    logFailure('supabase',response.status);
     if (path.startsWith('/rest/v1/members') && ['42703','PGRST204'].includes(code) && /\b(board_term|term_order|role_title)\b/i.test(message)) {
-      throw new StorageError('Bảng members thiếu cột nhiệm kỳ. Chạy file supabase-board-terms.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng members thiếu cột nhiệm kỳ. Chạy file database/migrations/supabase-board-terms.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\bcurrent_board_label\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu tên khóa hiện tại. Chạy file supabase-board-terms.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu tên khóa hiện tại. Chạy file database/migrations/supabase-board-terms.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\b(about_banner_image|about_hero_image)\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu cột ảnh trang Giới thiệu. Chạy file supabase-home-about-images.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu cột ảnh trang Giới thiệu. Chạy file database/migrations/supabase-home-about-images.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\b(banner_slides|about_banner_slides)\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu cột ảnh trượt đầu trang. Chạy file supabase-banner-slides.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu cột ảnh trượt đầu trang. Chạy file database/migrations/supabase-banner-slides.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\b(header_label|header_title|banner_image)\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu cột thương hiệu. Chạy file supabase-branding-settings.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu cột thương hiệu. Chạy file database/migrations/supabase-branding-settings.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\bshowcase_video_url\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu cột video trang chủ. Chạy file supabase-showcase-video.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu cột video trang chủ. Chạy file database/migrations/supabase-showcase-video.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/settings') && ['42703','PGRST204'].includes(code) && /\bgallery\b/i.test(message)) {
-      throw new StorageError('Bảng settings thiếu cột album. Chạy file supabase-site-gallery.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng settings thiếu cột album. Chạy file database/migrations/supabase-site-gallery.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/members') && ['42703','PGRST204'].includes(code) && /\b(direction|support_needs|expertise)\b/i.test(message)) {
-      throw new StorageError('Bảng members thiếu cột hồ sơ sinh viên. Chạy file supabase-student-fields.sql trong Supabase SQL Editor.');
+      throw new StorageError('Bảng members thiếu cột hồ sơ sinh viên. Chạy file database/migrations/supabase-student-fields.sql trong Supabase SQL Editor.');
     }
     if (path.startsWith('/rest/v1/posts') && ['42703','PGRST204'].includes(code)) {
       throw new StorageError(/\bvideo_uid\b/i.test(message)
-        ? 'Bảng posts thiếu cột video. Chạy file supabase-youtube-video.sql trong SQL Editor rồi thử lại.'
-        : 'Bảng posts trên Supabase chưa đủ cột. Chạy file supabase-posts-columns.sql trong SQL Editor rồi thử lại.');
+        ? 'Bảng posts thiếu cột video. Chạy file database/migrations/supabase-youtube-video.sql trong SQL Editor rồi thử lại.'
+        : 'Bảng posts trên Supabase chưa đủ cột. Chạy file database/migrations/supabase-posts-columns.sql trong SQL Editor rồi thử lại.');
     }
     throw new StorageError(response.status === 409 ? 'Dữ liệu đã tồn tại hoặc bị trùng. Vui lòng kiểm tra lại.' : 'Không kết nối được dữ liệu Supabase. Kiểm tra cấu hình và các bảng đã tạo.');
   }
@@ -128,7 +129,7 @@ export async function uploadFile(filename: string, mime: string, bytes: Buffer, 
     const duplicate = allowExisting && [400,409].includes(response.status) && (['Duplicate','Asset Already Exists'].includes(String(error.error || '')) || String(error.statusCode) === '409');
     if (!duplicate) {
       const code = /^[a-zA-Z0-9_-]{1,80}$/.test(String(error.code || error.error || '')) ? String(error.code || error.error) : '';
-      console.error(`Supabase Storage upload failed: HTTP ${response.status}${code ? `, code ${code}` : ''}`);
+      logFailure('storage',response.status);
       if (response.status === 413 || code === 'EntityTooLarge') throw new StorageError('Supabase từ chối ảnh vì vượt giới hạn dung lượng. Kiểm tra giới hạn của bucket site-media và Storage Settings.');
       throw new StorageError(`Không lưu được ảnh vào Supabase Storage (HTTP ${response.status}${code ? `, mã ${code}` : ''}).`);
     }

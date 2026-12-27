@@ -1,5 +1,6 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { StorageError } from '../core/config.ts';
+import { logFailure } from '../core/diagnostics.ts';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { InputError, StorageError } from '../core/config.ts';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MANAGED_ROOT = 'clb-golf';
@@ -72,7 +73,7 @@ async function responseError(response: Response, action: string): Promise<Storag
     const body = await response.json() as { error?: { http_code?: unknown }; code?: unknown };
     code = errorCode(body.code || body.error?.http_code);
   } catch {}
-  console.error(`Cloudinary ${action} failed: HTTP ${response.status}${code ? `, code ${code}` : ''}`);
+  logFailure(action === 'upload' ? 'upload' : 'delete',response.status);
   return new StorageError(`Không ${action === 'upload' ? 'lưu được ảnh lên' : 'xóa được ảnh khỏi'} Cloudinary (HTTP ${response.status}${code ? `, mã ${code}` : ''}).`);
 }
 
@@ -142,11 +143,78 @@ export function managedPublicId(value: unknown): string | null {
   return publicId.startsWith(`${MANAGED_ROOT}/`) ? publicId : null;
 }
 
-async function destroyPublicId(publicId: string): Promise<void> {
+function ticketMac(secret:string, session:string, field:string, prefix:string, key:string): string {
+  return createHmac('sha256',secret).update(JSON.stringify(['direct-v1',session,field,prefix,key])).digest('hex');
+}
+
+export function issueUpload(session:string, field:string, prefix:string, size:number, mime:string) {
+  if (!Object.hasOwn(imageProfiles,prefix) || !Number.isSafeInteger(size) || size<1 || size>MAX_UPLOAD_BYTES ||
+      !['image/jpeg','image/png','image/webp','image/gif'].includes(mime)) {
+    throw new InputError('Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF tối đa 10 MB.');
+  }
+  const config = configuration()!;
+  const id = randomUUID().replaceAll('-','');
+  const timestamp = String(Math.floor(Date.now()/1000));
+  const key = id + '.' + timestamp;
+  const parameters = {
+    public_id: MANAGED_ROOT + '/pending/' + id, timestamp, overwrite:'false',
+    type:'authenticated', allowed_formats:'jpg,jpeg,png,gif,webp',
+  };
+  return {
+    endpoint: config.apiBase + '/v1_1/' + config.cloudName + '/image/upload',
+    params: {...parameters, api_key:config.apiKey, signature:signature(parameters,config.apiSecret)},
+    ticket: key + '.' + ticketMac(config.apiSecret,session,field,prefix,key),
+  };
+}
+
+export function verifyUpload(ticket:string, session:string, field:string, prefix:string, now=Date.now()): string {
+  const match = /^([a-f0-9]{32})\.(\d{10})\.([a-f0-9]{64})$/.exec(ticket);
+  const age = match ? now - Number(match[2])*1000 : Infinity;
+  if (!match || age < -30000 || age > 30*60_000 ||
+      !timingSafeEqual(Buffer.from(match[3]), Buffer.from(ticketMac(configuration()!.apiSecret,session,field,prefix,match[1]+'.'+match[2])))) {
+    throw new InputError('Phiếu tải ảnh không hợp lệ hoặc hết hạn. Vui lòng chọn lại ảnh.');
+  }
+  return MANAGED_ROOT + '/pending/' + match[1];
+}
+
+export async function discardPending(id:string): Promise<void> {
+  if (!/^clb-golf\/pending\/[a-f0-9]{32}$/.test(id)) throw new InputError('Ảnh tạm không hợp lệ.');
+  await destroyPublicId(id,true);
+}
+
+// Only Cloudinary's server-to-server response determines the published ID and size.
+export async function promoteUpload(id:string, prefix:string): Promise<string> {
+  if (!/^clb-golf\/pending\/[a-f0-9]{32}$/.test(id) || !Object.hasOwn(imageProfiles,prefix)) {
+    throw new InputError('Ảnh tạm không hợp lệ.');
+  }
+  const config = configuration()!;
+  const target = MANAGED_ROOT + '/' + prefix + '/' + randomUUID().replaceAll('-','');
+  const parameters = {
+    from_public_id:id, to_public_id:target, type:'authenticated', to_type:'upload',
+    overwrite:'false', timestamp:String(Math.floor(Date.now()/1000)),
+  };
+  const response = await fetch(config.apiBase+'/v1_1/'+config.cloudName+'/image/rename',{
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(25000),
+    body:new URLSearchParams({...parameters,api_key:config.apiKey,signature:signature(parameters,config.apiSecret)}),
+  }).catch(()=>{throw new StorageError('Không kết nối được Cloudinary để xác nhận ảnh.');});
+  if (!response.ok) throw new StorageError('Không xác nhận được ảnh tạm trên Cloudinary. Vui lòng tải lại ảnh.');
+  const asset = await response.json() as Record<string,unknown>;
+  if (asset.public_id!==target || asset.resource_type!=='image' || !['jpg','jpeg','png','gif','webp'].includes(String(asset.format)) ||
+      ![asset.bytes,asset.width,asset.height,asset.version].every(n=>Number.isSafeInteger(n) && Number(n)>0) ||
+      Number(asset.bytes)>MAX_UPLOAD_BYTES) {
+    await destroyPublicId(target);
+    throw new InputError('Ảnh không hợp lệ hoặc vượt quá 10 MB.');
+  }
+  const profile = imageProfiles[prefix];
+  return `https://res.cloudinary.com/${config.cloudName}/image/upload/c_limit,w_${profile.maximum}/q_${profile.quality}/v${asset.version}/${target}.webp`;
+}
+
+async function destroyPublicId(publicId: string, pending=false): Promise<void> {
   const config = configuration()!;
   const parameters = {
     invalidate: 'true',
     public_id: publicId,
+    ...(pending ? {type:'authenticated'} : {}),
     timestamp: String(Math.floor(Date.now() / 1000)),
   };
   const body = new URLSearchParams({
@@ -176,6 +244,6 @@ export async function deleteManagedImages(values: unknown[]): Promise<void> {
   const publicIds = [...new Set(values.map(managedPublicId).filter((value): value is string => Boolean(value)))];
   for (const publicId of publicIds) {
     try { await destroyPublicId(publicId); }
-    catch (error) { console.error(error instanceof Error ? error.message : 'Không xóa được ảnh Cloudinary.'); }
+    catch { logFailure('cleanup'); }
   }
 }

@@ -2,27 +2,7 @@ import { activityGallery } from '../../../core/content.ts';
 import { type Row } from '../../../core/config.ts';
 import { e, icon, image, srcset, dateText, richText, strip, breadcrumb, postHref } from '../components.ts';
 import { youtubeEmbedUrl } from '../../../services/youtube.ts';
-
-function galleryView(gallery: string[], article: Row): string {
-  return `<section class="article-gallery" data-article-gallery aria-label="Album ảnh hoạt động">
-    <div class="article-gallery-heading">
-      <h2>Hình ảnh hoạt động</h2>
-      <div class="article-gallery-controls" aria-label="Điều hướng album ảnh" hidden>
-        <button type="button" data-gallery-scroll-previous aria-label="Ảnh trước" disabled>${icon('arrow-left')}</button>
-        <button type="button" data-gallery-scroll-next aria-label="Ảnh tiếp theo">${icon('arrow-right')}</button>
-      </div>
-    </div>
-    <div class="article-gallery-grid" data-gallery-track tabindex="0" aria-label="Vuốt ngang hoặc dùng nút mũi tên để xem thêm ảnh">
-      ${gallery
-        .map(
-          (url, index) => `<button type="button" data-lightbox="${e(image(url))}" data-gallery-group="activity" aria-label="Xem ảnh hoạt động ${index + 2}">
-            <img src="${e(image(url))}" srcset="${e(srcset(url))}" sizes="(max-width:767px) 42vw, 260px" data-fallback="Image/act-1.jpg" alt="Ảnh hoạt động ${index + 2}: ${e(article.title)}" width="400" height="300" loading="lazy">
-          </button>`,
-        )
-        .join('')}
-    </div>
-  </section>`;
-}
+import { galleryView } from '../partials/gallery.view.ts';
 
 export function renderDetailPage(
   article: Row | null,

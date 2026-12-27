@@ -5,9 +5,9 @@ import { authenticate, requireAdmin } from '../../services/admin.ts';
 import { loginView } from '../../views/admin/pages/login.view.ts';
 import { errorMessage } from './helpers.ts';
 
-export function handleLogout(method: string, form: Form, session: Session): RouteResult {
+export async function handleLogout(method: string, form: Form, session: Session): Promise<RouteResult> {
   if (method !== 'POST' || value(form, 'logout_token') !== session.token()) return { status: 405, html: 'Yêu cầu đăng xuất không hợp lệ.' };
-  session.destroy();
+  await session.destroy();
   return { location: 'login.php' };
 }
 
@@ -30,7 +30,7 @@ export async function handleLogin(
       try {
         const account = await authenticate(value(form, 'username'), value(form, 'password'), remoteAddress);
         if (account) {
-          session.regenerate();
+          await session.regenerate();
           session.data = {
             admin_id: account.id,
             admin_version: Number(account.version),

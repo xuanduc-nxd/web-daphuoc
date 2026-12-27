@@ -11,11 +11,14 @@ export interface BlogSubmission {
   category: string;
   title: string;
   content: string;
+  consent?: string;
 }
 
 export interface PublicPageModel {
   rows?: Row[];
   activities?: Row[];
+  activityTotal?: number;
+  sponsorTotal?: number;
   notifications?: Row[];
   sponsors?: Row[];
   students?: Row[];

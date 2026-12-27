@@ -21,10 +21,9 @@ export class ConflictError extends Error {}
 export class InputError extends Error {}
 export class RateLimitError extends InputError {}
 
-export const production = () => process.env.APP_ENV === 'production' || Boolean(process.env.RENDER);
+export const production = () => process.env.APP_ENV === 'production' || Boolean(process.env.RENDER) || process.env.VERCEL === '1';
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 export const randomId = (prefix: string) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 24)}`;
-export const imageName = (prefix: string, extension: string) => `${prefix}-${randomUUID().replace(/-/g, '').slice(0, 24)}.${extension}`;
 
 export function dateValue(value: string): string | null {
   const text = String(value || '').trim();

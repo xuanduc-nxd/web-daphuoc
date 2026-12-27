@@ -4,7 +4,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(../assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
@@ -18,7 +18,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(../assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -32,7 +32,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(../assets/fonts/be-vietnam-pro-latin-400-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-400-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -45,7 +45,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(../assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
@@ -59,7 +59,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(../assets/fonts/be-vietnam-pro-latin-ext-500-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-ext-500-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -73,7 +73,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(../assets/fonts/be-vietnam-pro-latin-500-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-500-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -86,7 +86,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url(../assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
@@ -100,7 +100,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url(../assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -114,7 +114,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url(../assets/fonts/be-vietnam-pro-latin-600-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-600-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -127,7 +127,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url(../assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
@@ -141,7 +141,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url(../assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
@@ -155,7 +155,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url(../assets/fonts/be-vietnam-pro-latin-700-normal.woff2)
+  src: url(../assets/fonts/be-vietnam-pro-latin-700-normal.woff2?v=1)
     format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,

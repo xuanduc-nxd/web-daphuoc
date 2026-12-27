@@ -131,9 +131,9 @@ export function renderStudentsPage(rows: Row[], page = 1, studentId = '', total 
           <div class="student-grid">${rows.map(studentCard).join('')}</div>
           <div class="student-filter-empty" data-student-empty hidden>Không tìm thấy sinh viên phù hợp. Hãy thử thay đổi từ khóa hoặc bộ lọc.</div>
           <nav class="student-pagination" aria-label="Các trang sinh viên" data-student-pagination>
-            ${current === 1 ? `<span aria-disabled="true" aria-label="Trang trước">${icon('caret-left')}</span>` : `<a href="Students.php?page=${current - 1}" aria-label="Trang trước">${icon('caret-left')}</a>`}
+            ${current === 1 ? `<span class="pagination-arrow" aria-disabled="true" aria-label="Trang trước"><span aria-hidden="true">‹</span></span>` : `<a class="pagination-arrow" href="Students.php?page=${current - 1}" aria-label="Trang trước"><span aria-hidden="true">‹</span></a>`}
             ${Array.from({ length: pages }, (_, index) => `<a href="Students.php?page=${index + 1}" ${current === index + 1 ? 'aria-current="page"' : ''}>${index + 1}</a>`).join('')}
-            ${current === pages ? `<span aria-disabled="true" aria-label="Trang sau">${icon('caret-right')}</span>` : `<a href="Students.php?page=${current + 1}" aria-label="Trang sau">${icon('caret-right')}</a>`}
+            ${current === pages ? `<span class="pagination-arrow" aria-disabled="true" aria-label="Trang sau"><span aria-hidden="true">›</span></span>` : `<a class="pagination-arrow" href="Students.php?page=${current + 1}" aria-label="Trang sau"><span aria-hidden="true">›</span></a>`}
           </nav>`
         : empty('Thông tin sinh viên đang được cập nhật', 'Theo dõi chương trình học bổng trong thời gian tới.', 'graduation-cap')}
     </section>

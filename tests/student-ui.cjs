@@ -79,17 +79,17 @@ const { chromium } = require('playwright-core');
 
       // Check single H1
       assert.equal(await page.locator('h1').count(), 1, `${vp.name}: Exactly 1 H1`);
-      assert.equal(await page.locator('h1').innerText(), 'Hỗ trợ sinh viên', `${vp.name}: H1 heading text`);
+      assert.equal(await page.locator('h1').innerText(), 'Tiếp sức hôm nay.\nVững bước ngày mai.', `${vp.name}: H1 heading text`);
 
       // Verify no horizontal overflow
       const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(hasOverflow, false, `${vp.name}: No horizontal overflow`);
 
-      // Verify NO photos and NO initials avatars in list
+      // Only text initials are public
       const imagesCount = await page.locator('.student-grid img, .student-directory img').count();
       assert.equal(imagesCount, 0, `${vp.name}: No images in student directory`);
-      const initialsCount = await page.locator('.student-initial').count();
-      assert.equal(initialsCount, 0, `${vp.name}: No initials avatars in student directory`);
+      const initialsCount = await page.locator('.student-avatar[aria-hidden="true"]').count();
+      assert.equal(initialsCount, 3, `${vp.name}: Initials in each card`);
 
       // Verify each student entry
       const cards = page.locator('.student-directory-card');
@@ -107,16 +107,15 @@ const { chromium } = require('playwright-core');
         // Check clear 'Xem hồ sơ' link
         const profileLink = card.locator('.student-link');
         assert.equal(await profileLink.isVisible(), true, `${vp.name}: Profile link is visible`);
-        assert.match(await profileLink.innerText(), /Xem hồ sơ/, `${vp.name}: Link text has 'Xem hồ sơ'`);
+        assert.match(await profileLink.getAttribute('aria-label'), /Xem hồ sơ/, `${vp.name}: Link text has 'Xem hồ sơ'`);
         assert.equal(await profileLink.getAttribute('href'), `Students.php?id=${sampleStudents[i].id}`, `${vp.name}: Correct profile link href`);
       }
 
       // Responsive specifics
-      const headVisible = await page.locator('.student-directory-head').isVisible();
-      if (vp.width > 800) {
-        assert.equal(headVisible, true, 'Desktop: directory header is visible');
-      } else {
-        assert.equal(headVisible, false, 'Mobile: directory header is hidden');
+      const columns = await page.locator('.student-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      if (vp.width >= 1200) assert.equal(columns, 3);
+      if (vp.width <= 480) {
+        assert.equal(columns, 1);
         // Mobile cards should stack vertically and links should have touch height >= 42
         const firstLinkBox = await cards.first().locator('.student-link').boundingBox();
         assert(firstLinkBox && firstLinkBox.height >= 40, 'Mobile link has touch height >= 40px');
@@ -172,12 +171,12 @@ const { chromium } = require('playwright-core');
       assert.equal(hasOverflow, false, `${vp.name}: Empty list: No horizontal overflow`);
       assert(await page.locator('.empty-state').isVisible(), 'Empty state is visible');
       assert.match(await page.locator('.empty-state').innerText(), /Thông tin sinh viên đang được cập nhật/);
-      assert.equal(await page.locator('.student-directory-head').count(), 0, 'No header when empty');
+      assert.equal(await page.locator('.student-grid').count(), 0, 'No grid when empty');
       assert.equal(await page.locator('.student-pagination').count(), 0, 'No pagination when empty');
     }
     console.log('✓ Empty student list passed');
 
-    console.log('--- 5. Testing Pagination (>12 rows) ---');
+    console.log('--- 5. Testing Pagination (>9 rows) ---');
     const manyStudents = Array.from({ length: 25 }, (_, i) => ({
       id: `p-${i + 1}`,
       name: `Sinh viên thứ ${i + 1}`,
@@ -185,28 +184,28 @@ const { chromium } = require('playwright-core');
       major: `Ngành học số ${i + 1}`,
     }));
 
-    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents, 1, ''));
+    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents.slice(0, 9), 1, '', manyStudents.length));
     for (const vp of viewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('http://localhost/Students.php', { waitUntil: 'networkidle' });
       const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(hasOverflow, false, `${vp.name}: Pagination page 1: No horizontal overflow`);
-      assert.equal(await page.locator('.student-directory-card').count(), 12, 'Page 1 has exactly 12 cards');
+      assert.equal(await page.locator('.student-directory-card').count(), 9, 'Page 1 has exactly 9 cards');
       assert(await page.locator('.student-pagination').isVisible(), 'Pagination is visible');
-      assert.equal(await page.locator('.student-pagination a').count(), 3, '3 pagination page links');
+      assert.equal(await page.locator('.student-pagination a:not(.pagination-arrow)').count(), 3, '3 pagination page links');
     }
 
-    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents, 2, ''));
+    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents.slice(9, 18), 2, '', manyStudents.length));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('http://localhost/Students.php', { waitUntil: 'networkidle' });
-    assert.equal(await page.locator('.student-directory-card').count(), 12, 'Page 2 has 12 cards');
-    assert.match(await page.locator('.student-directory-card').first().innerText(), /Sinh viên thứ 13/);
+    assert.equal(await page.locator('.student-directory-card').count(), 9, 'Page 2 has 9 cards');
+    assert.match(await page.locator('.student-directory-card').first().innerText(), /Sinh viên thứ 10/);
 
-    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents, 3, ''));
+    currentHtml = publicFrame('Students.php', site, 'Hỗ trợ sinh viên · CLB Golf Đa Phước', renderStudentsPage(manyStudents.slice(18, 27), 3, '', manyStudents.length));
     await page.goto('http://localhost/Students.php', { waitUntil: 'networkidle' });
-    assert.equal(await page.locator('.student-directory-card').count(), 1, 'Page 3 has 1 card');
-    assert.match(await page.locator('.student-directory-card').first().innerText(), /Sinh viên thứ 25/);
-    console.log('✓ Pagination (>12 rows) passed');
+    assert.equal(await page.locator('.student-directory-card').count(), 7, 'Page 3 has 7 cards');
+    assert.match(await page.locator('.student-directory-card').first().innerText(), /Sinh viên thứ 19/);
+    console.log('✓ Pagination (>9 rows) passed');
 
     console.log('--- 6. Testing Student Profile Page ---');
     currentHtml = publicFrame('Students.php', site, 'Nguyễn Văn An · CLB Golf Đa Phước', renderStudentsPage(sampleStudents, 1, 'sv-1'));
@@ -218,18 +217,18 @@ const { chromium } = require('playwright-core');
       assert.equal(hasOverflow, false, `${vp.name}: Profile: No horizontal overflow`);
 
       // NO photos and NO initials avatars in profile
-      assert.equal(await page.locator('.student-profile img').count(), 0, `${vp.name}: No images in profile`);
-      assert.equal(await page.locator('.student-initial').count(), 0, `${vp.name}: No initials in profile`);
+      assert.equal(await page.locator('.student-profile-page img').count(), 0, `${vp.name}: No images in profile`);
+      assert.equal(await page.locator('.student-profile-avatar').innerText(), 'NA', `${vp.name}: Profile initials`);
 
       // Heading and eyebrow
-      assert.equal((await page.locator('.student-profile-head .eyebrow').textContent()).trim(), 'Gương mặt sinh viên');
-      assert.equal((await page.locator('.student-profile-head h1').textContent()).trim(), 'Nguyễn Văn An');
+      assert.equal((await page.locator('.student-profile-eyebrow').textContent()).trim(), 'GƯƠNG MẶT SINH VIÊN');
+      assert.equal((await page.locator('#student-profile-name').textContent()).trim(), 'Nguyễn Văn An');
 
       // Sections
       const sections = page.locator('.student-profile-section');
       assert.equal(await sections.count(), 3, '3 sections in profile');
       assert.match(await sections.nth(0).innerText(), /Trường và ngành học/);
-      assert.match(await sections.nth(0).innerText(), /Đại học Bách Khoa Đà Nẵng · Công nghệ Thông tin/);
+      assert.match(await sections.nth(0).innerText(), /Đại học Bách Khoa Đà Nẵng\s+Công nghệ Thông tin/);
       assert.match(await sections.nth(1).innerText(), /Định hướng phát triển/);
       assert.match(await sections.nth(1).innerText(), /Định hướng nghiên cứu AI và kỹ thuật phần mềm/);
       assert.match(await sections.nth(2).innerText(), /Lĩnh vực quan tâm/);

@@ -152,6 +152,9 @@
     const empty = collection.querySelector("[data-filter-empty]");
     const pagination = collection.querySelector("[data-pagination]");
     const pageSize = Number(collection.dataset.pageSize || 6);
+    const searchText = new Map(items.map(item => [item, normalize(item.dataset.search || item.textContent)]));
+    let lastSort;
+    let ordered = items;
     let currentPage = 1;
     const restore = () => {
       const query = new URL(location.href).searchParams;
@@ -179,37 +182,34 @@
       const words = normalize(input?.value || "")
         .split(/\s+/)
         .filter(Boolean);
-      const filtered = items.filter(
-        (item) =>
-          words.every((word) =>
-            normalize(item.dataset.search || item.textContent).includes(word),
-          ) &&
-          (!category?.value || item.dataset.category === category.value) &&
-          (!year?.value || item.dataset.year === year.value),
-      );
-      filtered.sort((a, b) =>
-        (collection.hasAttribute("data-pin-first")
-          ? Number(b.dataset.pinned || 0) - Number(a.dataset.pinned || 0)
-          : 0) ||
-        (sort?.value === "az"
-          ? (a.dataset.search || a.textContent).localeCompare(
-              b.dataset.search || b.textContent,
-              "vi",
-            )
-          : sort?.value === "oldest"
-            ? Number(a.dataset.date || 0) - Number(b.dataset.date || 0)
-            : Number(b.dataset.date || 0) - Number(a.dataset.date || 0)),
+      const order = sort?.value || "newest";
+      if (lastSort !== order) {
+        lastSort = order;
+        const previous = ordered;
+        const pinFirst = collection.hasAttribute("data-pin-first");
+        const collator = order === "az" ? new Intl.Collator("vi") : null;
+        ordered = [...items].sort((a, b) => {
+          const pinned = pinFirst ? Number(b.dataset.pinned || 0) - Number(a.dataset.pinned || 0) : 0;
+          if (pinned) return pinned;
+          if (collator) return collator.compare(a.dataset.search || a.textContent, b.dataset.search || b.textContent);
+          const diff = Number(a.dataset.date || 0) - Number(b.dataset.date || 0);
+          return order === "oldest" ? diff : -diff;
+        });
+        if (!ordered.every((item, i) => item === previous[i])) {
+          ordered.forEach(item => item.parentElement.appendChild(item));
+        }
+      }
+      const filtered = ordered.filter(item =>
+        words.every(word => searchText.get(item).includes(word)) &&
+        (!category?.value || item.dataset.category === category.value) &&
+        (!year?.value || item.dataset.year === year.value),
       );
       const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
       currentPage = Math.min(currentPage, pages);
-      items.forEach((item) => {
-        item.hidden = true;
-      });
-      filtered.forEach((item, index) => {
-        item.parentElement.appendChild(item);
-        item.hidden =
-          index < (currentPage - 1) * pageSize ||
-          index >= currentPage * pageSize;
+      const visible = new Set(filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize));
+      items.forEach(item => {
+        const hidden = !visible.has(item);
+        if (item.hidden !== hidden) item.hidden = hidden;
       });
       if (count)
         count.textContent =
@@ -230,15 +230,16 @@
         pagination.replaceChildren();
         pagination.hidden = pages < 2;
         if (pages > 1) {
-          const addButton = (label, page, disabled, selected = false) => {
+          const addButton = (label, page, disabled, selected = false, accessibleLabel = "") => {
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = label;
             button.disabled = disabled;
             button.setAttribute(
               "aria-label",
-              /^\d+$/.test(label) ? "Trang " + label : label,
+              accessibleLabel || (/^\d+$/.test(label) ? "Trang " + label : label),
             );
+            if (accessibleLabel) button.classList.add("pagination-direction");
             if (selected) button.setAttribute("aria-current", "page");
             button.addEventListener("click", () => {
               currentPage = page;
@@ -255,7 +256,7 @@
             });
             pagination.appendChild(button);
           };
-          addButton("Trước", currentPage - 1, currentPage === 1);
+          addButton("‹", currentPage - 1, currentPage === 1, false, "Trang trước");
           for (let page = 1; page <= pages; page++) {
             if (
               page === 1 ||
@@ -269,7 +270,7 @@
               pagination.appendChild(gap);
             }
           }
-          addButton("Sau", currentPage + 1, currentPage === pages);
+          addButton("›", currentPage + 1, currentPage === pages, false, "Trang sau");
         }
       }
       if (persist) save();
@@ -280,22 +281,63 @@
         render();
       }),
     );
+    collection.querySelectorAll("[data-blog-category]").forEach((button) =>
+      button.addEventListener("click", () => {
+        if (!category) return;
+        category.value = button.dataset.blogCategory || "";
+        category.dispatchEvent(new Event("change", { bubbles: true }));
+        collection.querySelectorAll("[data-blog-category]").forEach((tab) => {
+          const selected = tab === button;
+          tab.classList.toggle("is-active", selected);
+          tab.setAttribute("aria-pressed", String(selected));
+        });
+      }),
+    );
     collection.querySelectorAll("[data-reset-filters]").forEach((button) =>
       button.addEventListener("click", () => {
         if (input) input.value = "";
         if (category) category.value = "";
         if (year) year.value = "";
         if (sort) sort.value = "newest";
+        collection.querySelectorAll("[data-blog-category]").forEach((tab) => {
+          const selected = !tab.dataset.blogCategory;
+          tab.classList.toggle("is-active", selected);
+          tab.setAttribute("aria-pressed", String(selected));
+        });
         currentPage = 1;
         render();
         input?.focus();
       }),
     );
     restore();
+    collection.querySelectorAll("[data-blog-category]").forEach((tab) => {
+      const selected = (tab.dataset.blogCategory || "") === (category?.value || "");
+      tab.classList.toggle("is-active", selected);
+      tab.setAttribute("aria-pressed", String(selected));
+    });
     render(false);
     window.addEventListener("popstate", () => {
       restore();
       render(false);
+    });
+  });
+  document.querySelectorAll("[data-blog-form]").forEach((form) => {
+    const content = form.querySelector('[name="content"]');
+    const counter = form.querySelector("[data-blog-counter]");
+    const submit = form.querySelector('button[type="submit"]');
+    content?.addEventListener("input", () => {
+      if (counter) counter.textContent = `${[...content.value].length.toLocaleString("vi-VN")} / 5.000 ký tự`;
+    });
+    form.addEventListener("submit", (event) => {
+      if (!form.reportValidity()) {
+        event.preventDefault();
+        return;
+      }
+      if (submit) {
+        submit.disabled = true;
+        submit.dataset.originalLabel = submit.textContent;
+        submit.textContent = "Đang gửi chia sẻ…";
+      }
     });
   });
   document.querySelectorAll("[data-article-gallery], [data-shining-slider]").forEach((gallery) => {
