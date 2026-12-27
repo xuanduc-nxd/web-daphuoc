@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import handler from '../../api/index.ts';
+import { handle as handler } from '../../src/app.ts';
+import { execFileSync } from 'node:child_process';
 import { responseHeaders } from '../../src/core/headers.ts';
 import { ServerResponse, type IncomingMessage } from 'node:http';
 
@@ -16,7 +17,12 @@ test('HSTS applies only to HTTPS in production and does not bind other subdomain
   assert.equal(res.getHeader('Strict-Transport-Security'),'max-age=15552000');
 });
 
-test('Vercel entry handles legacy routes without starting a listener on import', async t => {
+test('Vercel bundle loads without require(ESM)', () => {
+  execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e',
+    "import handler from './api/index.mjs'; if (typeof handler !== 'function') process.exit(1)"]);
+});
+
+test('HTTP handler handles legacy routes without starting a listener on import', async t => {
   const server = createServer(handler);
   server.listen(0, '127.0.0.1');
   t.after(() => server.close());

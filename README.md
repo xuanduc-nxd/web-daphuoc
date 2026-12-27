@@ -33,7 +33,7 @@ Cấu hình Supabase, Cloudinary và chuyển dữ liệu: [SUPABASE_SETUP.md](d
 
 ## Chạy cục bộ
 
-Cần Node.js 24+. Cài các gói và chạy máy chủ cục bộ:
+Cần Node.js 24.x. Cài các gói và chạy máy chủ cục bộ:
 
     npm ci
 

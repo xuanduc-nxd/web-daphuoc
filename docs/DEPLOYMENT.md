@@ -12,9 +12,11 @@ Trước khi dùng album ảnh trong Thông tin website, chạy `database/migrat
 
 ## Kiến trúc
 
-### Giai đoạn 1 chuyển sang Vercel (chỉ kiểm thử local)
+### Bản Vercel chạy backend trực tiếp
 
-Thư mục gốc có cấu hình Vercel thử nghiệm. Vercel phục vụ tài nguyên từ `public/` và chuyển các yêu cầu còn lại vào `api/index.ts`. Máy local vẫn chạy `npm run dev`. Cả hai dùng chung `src/app.ts`.
+Để trống Root Directory cho bản chạy trực tiếp. Dùng Node.js 24.x, chạy `npm ci --include=dev` rồi `npm run build`. esbuild đóng gói `src/app.ts` và các thư viện vào `dist/server/app.mjs`. Vercel phục vụ tài nguyên từ `public/` và chuyển các yêu cầu còn lại vào `api/index.mjs`. Không đặt dist trong public. Máy local vẫn chạy `npm run dev`.
+
+Giữ bản thử ở trạng thái Staged, xác minh log build, phiên bản Node thực tế, GET /healthz, trang chủ, đăng nhập và tải ảnh trước khi chuyển tên miền. Với bản proxy cũ, giữ Root Directory là `vercel-proxy` và không loại thư mục đó trong .vercelignore.
 
 Chạy `npm run check` và `npm run test:integration`. Để kiểm tra riêng điểm vào Vercel trong PowerShell, chạy `$env:TEST_VERCEL_ENTRY='1'; npm run test:integration` rồi `Remove-Item Env:TEST_VERCEL_ENTRY`. Bài kiểm thử dùng máy chủ HTTP cục bộ, không mô phỏng hạ tầng định tuyến của Vercel.
 

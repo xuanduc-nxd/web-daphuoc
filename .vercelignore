@@ -6,7 +6,6 @@ my-task/
 uploads/
 data/
 video-intro/
-vercel-proxy/
 docs/
 tests/
 *.mp4

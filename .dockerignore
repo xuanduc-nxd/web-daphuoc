@@ -10,3 +10,4 @@ my-task/
 .vercel/
 video-intro/
 *.dpapi
+dist/

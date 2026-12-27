@@ -327,7 +327,7 @@ const freePort = async () => {
     const webPort = await freePort();
     const vercel = process.env.TEST_VERCEL_ENTRY === "1";
     const entry = vercel
-      ? ["--input-type=module", "-e", "import {createServer} from 'node:http'; import handler from './api/index.ts'; createServer(handler).listen(Number(process.env.PORT), '127.0.0.1');"]
+      ? ["--no-experimental-require-module", "--input-type=module", "-e", "import {createServer} from 'node:http'; import handler from './api/index.mjs'; createServer(handler).listen(Number(process.env.PORT), '127.0.0.1');"]
       : ["src/server.ts"];
     web = spawn(node, ["--experimental-strip-types", ...entry], {cwd:root,env:{...env,VERCEL:vercel ? "1" : "0",PORT:String(webPort),APP_SESSION_DIR:path.join(temp,"sessions")},stdio:["ignore","ignore","pipe"],windowsHide:true});
     let runtimeErrors = "", diagnostics = "";
